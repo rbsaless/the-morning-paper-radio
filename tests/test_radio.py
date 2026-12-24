@@ -64,9 +64,20 @@ class TestConfig(unittest.TestCase):
                       if b["tipo"] == "pre"]
             self.assertIn("pre/noticias", pastas, nome)
             self.assertIn("pre/esportes", pastas, nome)
-        manha = [b["pasta"] for b in self.cfg["edicoes"]["manha"]["inicio"]
-                 if b["tipo"] == "pre"]
-        self.assertIn("pre/pregacao", manha)
+    def test_grade_da_manha_definida_pelo_usuario(self):
+        grade = self.cfg["edicoes"]["manha"]["grade"]
+        titulos = [b["titulo"] for b in grade]
+        self.assertEqual(titulos[0], "Good morning, New York")
+        self.assertEqual(titulos[-1], "Wrap-up")
+        # Contagem de músicas por trecho: 2, 1, 3, 1, 2 e 5 no fechamento.
+        self.assertEqual([b["n"] for b in grade if b["tipo"] == "musicas"],
+                         [2, 1, 3, 1, 2, 5])
+        # Três intervalos com propaganda/chamadas, incluindo os jogos de Natal.
+        intervalos = [b for b in grade if b["tipo"] == "intervalo"]
+        self.assertEqual(len(intervalos), 3)
+        material = " ".join(linha for b in intervalos for linha in b["material"])
+        self.assertIn("NBA Christmas Day", material)
+        self.assertIn("NFL Christmas Day", material)
 
     def test_workflow_somente_manual(self):
         self.assertIn("workflow_dispatch", self.workflow)

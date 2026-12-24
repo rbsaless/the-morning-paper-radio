@@ -680,6 +680,11 @@ def main():
         usados = []
         if b["tipo"] == "bomdia":
             material = bom_dia()
+        elif b["tipo"] == "intervalo":
+            # Intervalo comercial: propaganda da própria rádio + chamadas.
+            # O material (ex.: jogos de Natal) vem do config.json, junto da
+            # data de hoje, para o roteiro não anunciar evento já passado.
+            material = bom_dia() + list(b.get("material", []))
         elif b["tipo"] == "clima":
             material = []
             for _ in range(b["n_cidades"]):

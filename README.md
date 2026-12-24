@@ -8,7 +8,7 @@ aperta **Run Workflow** no GitHub Actions e escolhe a edição. Nada roda sozinh
 
 | Edição | Meta | Conteúdo |
 |---|---|---|
-| Manhã (`manha`) | ~2h | Pregação pré-gravada, abertura, músicas, manchetes, clima, The Koreas, NotebookLM Notícias, ciência, tecnologia, esportes, NotebookLM Esportes, economia, encerramento |
+| Manhã (`manha`) | ~2h | "Good morning, New York" com fala motivacional, 2 músicas, manchetes, clima, intervalo (propaganda + chamada NBA de Natal), 1 música, The Koreas, NotebookLM Notícias, intervalo (NFL de Natal), 3 músicas, ciência, clima parte 2, intervalo (chamadas), 1 música, tecnologia e IA, 2 músicas, esportes, NotebookLM Esportes, mundo e economia, 5 músicas, encerramento |
 | Tarde (`tarde`) | ~2h | Abertura, músicas, manchetes, clima, The Koreas, economia, NotebookLM Esportes, ciência, tecnologia, esportes, NotebookLM Notícias, programa especial, encerramento |
 | Noite (`noite`) | ~3h | Abertura, blocos longos de música country, The Koreas, clima, esportes, NotebookLM Esportes, economia, ciência, NotebookLM Notícias, tecnologia, manchetes, programa especial, encerramento |
 
@@ -34,8 +34,14 @@ inteiras antes do encerramento. Nada já gerado é cortado.
   esgotar o acervo, sem repetir artista em sequência (distância mínima de 4
   faixas, no máximo 2 por artista em cada edição). Blocos longos tocam a faixa
   inteira; intervalos entre notícias usam corte de ~170s com vinheta.
+- **Intervalos comerciais:** blocos `intervalo` no `config.json`, com
+  propaganda fictícia da própria rádio (sem marcas reais nem preços) e
+  chamadas — na manhã, os jogos de Natal da NBA e da NFL (25/12/2026, horários
+  ET). O roteiro recebe a data de hoje e só anuncia os jogos se a data ainda
+  não tiver passado; depois disso, o intervalo vira chamada dos próximos blocos.
 - **Programas pré-gerados no NotebookLM:** pastas `pre/noticias/`,
-  `pre/esportes/` e `pre/programas/`, além de `pre/pregacao/` na manhã.
+  `pre/esportes/` e `pre/programas/` (a pasta `pre/pregacao/` continua no
+  repositório, fora da grade da manhã definida em 2026-12-24).
   Regra editorial: o NotebookLM explica *por que importa* — aprofundamento e
   contexto, sem repetir as manchetes do dia. Pasta vazia = bloco pulado, sem
   erro, e a duração é compensada com música.

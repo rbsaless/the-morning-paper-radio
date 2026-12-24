@@ -604,18 +604,17 @@
     "manha": {
       "nome": "The Morning Paper News",
       "tom": "This is the morning edition: energetic but warm, informative, like a morning show.",
-      "inicio": [
+      "inicio": [],
+      "nota_noticias": "The news segment starts right now, after a long stretch of music: begin with one short, friendly line saying it is time for the news, then go straight into the stories.",
+      "meta_minutos": 120,
+      "tolerancia_minutos": 5,
+      "grade": [
         {
-          "titulo": "Morning message",
-          "tipo": "pre",
-          "pasta": "pre/pregacao"
-        },
-        {
-          "titulo": "Good morning",
+          "titulo": "Good morning, New York",
           "tipo": "bomdia",
           "palavras": 400,
-          "fala_inicial": "Alex: Good morning! This is {nome}.",
-          "prompt": "A cheerful, warm and happy good morning to start the day. Say what day it is and how many days are left until New Year's Day, using only the dates in the material. Then share a short original motivational message for the day: this is the one place where you may write freely, but do not attribute it to anyone and do not present it as a famous quote. Finish by announcing a stretch of morning music, with a line like 'let's start the day with some music'. Do not read any news yet.",
+          "fala_inicial": "Alex: Good morning, New York! This is {nome}.",
+          "prompt": "A cheerful, warm good morning to New York and to everyone listening, entirely in English. Say what day it is, using only the date in the material. Share a short original motivational message for the day (do not attribute it to anyone and do not present it as a famous quote). Mention that the year is coming to an end and, if the date in the material is close to Christmas, talk about Christmas too: the lights, family, gratitude and slowing down. If it is not close to Christmas, keep the year-end reflection general. Finish by announcing two songs to start the morning. Do not read any news yet.",
           "vozes": {
             "Alex": {
               "gemini": "Kore",
@@ -630,15 +629,10 @@
         {
           "titulo": "Morning music",
           "tipo": "musicas",
-          "n": 3,
+          "n": 2,
           "segundos": 9999,
           "vinheta": false
-        }
-      ],
-      "nota_noticias": "The news segment starts right now, after a long stretch of music: begin with one short, friendly line saying it is time for the news, then go straight into the stories.",
-      "meta_minutos": 120,
-      "tolerancia_minutos": 5,
-      "grade": [
+        },
         {
           "titulo": "Top headlines",
           "tipo": "noticias",
@@ -656,8 +650,7 @@
               "gemini": "Puck",
               "edge": "en-US-GuyNeural"
             }
-          },
-          "musica_depois": true
+          }
         },
         {
           "titulo": "World weather",
@@ -671,6 +664,32 @@
               "edge": "en-US-JennyNeural"
             }
           }
+        },
+        {
+          "titulo": "Commercial break: NBA Christmas Day",
+          "tipo": "intervalo",
+          "palavras": 280,
+          "prompt": "A radio commercial break, entirely in English, with an upbeat announcer energy. Structure: (1) a short station identification; (2) ONE fictional house advertisement for this radio station itself (invent a cheerful slogan, but no real brands, no prices and no promises about real products); (3) the promo: announce the NBA Christmas Day games from the material, with special excitement for the noon game at Madison Square Garden, Spurs at Knicks. Announce the Christmas games ONLY from the material and ONLY if their date is today or still ahead; if the date has already passed, skip the games and promote the next blocks of this program instead. Read game times exactly as given, in Eastern Time. End by bringing the listener back to the program.",
+          "material": [
+            "- NBA Christmas Day games, Friday, December 25, 2026 (all times Eastern, on ABC and ESPN): San Antonio Spurs at New York Knicks, 12:00 p.m.; Miami Heat at Boston Celtics, 2:30 p.m.; Philadelphia 76ers at Los Angeles Lakers, 5:00 p.m.; Oklahoma City Thunder at Minnesota Timberwolves, 8:00 p.m.; Denver Nuggets at Golden State Warriors, 10:30 p.m."
+          ],
+          "vozes": {
+            "Alex": {
+              "gemini": "Kore",
+              "edge": "en-US-AriaNeural"
+            },
+            "Sam": {
+              "gemini": "Puck",
+              "edge": "en-US-GuyNeural"
+            }
+          }
+        },
+        {
+          "titulo": "Morning music",
+          "tipo": "musicas",
+          "n": 1,
+          "segundos": 9999,
+          "vinheta": false
         },
         {
           "titulo": "The Koreas",
@@ -698,6 +717,32 @@
           "pasta": "pre/noticias"
         },
         {
+          "titulo": "Commercial break: NFL Christmas Day",
+          "tipo": "intervalo",
+          "palavras": 280,
+          "prompt": "A radio commercial break, entirely in English, with an upbeat announcer energy. Structure: (1) a short station identification; (2) ONE fictional house advertisement for this radio station itself (invent a cheerful slogan, but no real brands, no prices and no promises about real products); (3) the promo: announce the NFL Christmas Day tripleheader from the material: Packers at Bears, Bills at Broncos and Rams at Seahawks. Announce the Christmas games ONLY from the material and ONLY if their date is today or still ahead; if the date has already passed, skip the games and promote the next blocks of this program instead. Read game times exactly as given, in Eastern Time. End by bringing the listener back to the program.",
+          "material": [
+            "- NFL Christmas Day games, Friday, December 25, 2026 (all times Eastern): Green Bay Packers at Chicago Bears, 1:00 p.m. on Netflix; Buffalo Bills at Denver Broncos, 4:30 p.m. on Netflix; Los Angeles Rams at Seattle Seahawks, 8:15 p.m. on FOX."
+          ],
+          "vozes": {
+            "Alex": {
+              "gemini": "Kore",
+              "edge": "en-US-AriaNeural"
+            },
+            "Sam": {
+              "gemini": "Puck",
+              "edge": "en-US-GuyNeural"
+            }
+          }
+        },
+        {
+          "titulo": "Morning music",
+          "tipo": "musicas",
+          "n": 3,
+          "segundos": 9999,
+          "vinheta": false
+        },
+        {
           "titulo": "Space and science",
           "tipo": "noticias",
           "categorias": [
@@ -715,8 +760,7 @@
               "gemini": "Puck",
               "edge": "en-US-GuyNeural"
             }
-          },
-          "musica_depois": true
+          }
         },
         {
           "titulo": "World weather, part two",
@@ -730,6 +774,34 @@
               "edge": "en-US-JennyNeural"
             }
           }
+        },
+        {
+          "titulo": "Commercial break: still to come",
+          "tipo": "intervalo",
+          "palavras": 280,
+          "prompt": "A radio commercial break, entirely in English, with an upbeat announcer energy. Structure: (1) a short station identification; (2) ONE fictional house advertisement for this radio station itself (invent a cheerful slogan, but no real brands, no prices and no promises about real products); (3) the promo: tease the blocks still to come in this program, and give one short reminder of the Christmas Day games, NBA and NFL, without reading the whole schedule again. Announce the Christmas games ONLY from the material and ONLY if their date is today or still ahead; if the date has already passed, skip the games and promote the next blocks of this program instead. Read game times exactly as given, in Eastern Time. End by bringing the listener back to the program.",
+          "material": [
+            "- Still to come in this program: Technology and AI, the Sports desk, a NotebookLM sports deep dive, and World and economy.",
+            "- NBA Christmas Day games, Friday, December 25, 2026 (all times Eastern, on ABC and ESPN): San Antonio Spurs at New York Knicks, 12:00 p.m.; Miami Heat at Boston Celtics, 2:30 p.m.; Philadelphia 76ers at Los Angeles Lakers, 5:00 p.m.; Oklahoma City Thunder at Minnesota Timberwolves, 8:00 p.m.; Denver Nuggets at Golden State Warriors, 10:30 p.m.",
+            "- NFL Christmas Day games, Friday, December 25, 2026 (all times Eastern): Green Bay Packers at Chicago Bears, 1:00 p.m. on Netflix; Buffalo Bills at Denver Broncos, 4:30 p.m. on Netflix; Los Angeles Rams at Seattle Seahawks, 8:15 p.m. on FOX."
+          ],
+          "vozes": {
+            "Alex": {
+              "gemini": "Kore",
+              "edge": "en-US-AriaNeural"
+            },
+            "Sam": {
+              "gemini": "Puck",
+              "edge": "en-US-GuyNeural"
+            }
+          }
+        },
+        {
+          "titulo": "Morning music",
+          "tipo": "musicas",
+          "n": 1,
+          "segundos": 9999,
+          "vinheta": false
         },
         {
           "titulo": "Technology and AI",
@@ -752,6 +824,13 @@
           }
         },
         {
+          "titulo": "Morning music",
+          "tipo": "musicas",
+          "n": 2,
+          "segundos": 9999,
+          "vinheta": false
+        },
+        {
           "titulo": "Sports",
           "tipo": "noticias",
           "categorias": [
@@ -769,8 +848,7 @@
               "gemini": "Leda",
               "edge": "en-US-AmberNeural"
             }
-          },
-          "musica_depois": true
+          }
         },
         {
           "titulo": "NotebookLM: sports deep dive",
@@ -802,7 +880,7 @@
           "tipo": "musicas",
           "n": 5,
           "segundos": 9999,
-          "vinheta": true
+          "vinheta": false
         },
         {
           "titulo": "Wrap-up",
