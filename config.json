@@ -136,7 +136,7 @@
       "cat": "koreas",
       "max": 25
     },
-        {
+    {
       "nome": "CNA",
       "url": "https://news.google.com/rss/search?q=when:2d+site:channelnewsasia.com&hl=en-US&gl=US&ceid=US:en",
       "cat": "mundo",
@@ -214,7 +214,7 @@
       "cat": "koreas",
       "max": 25
     },
-        {
+    {
       "nome": "AS América",
       "url": "https://news.google.com/rss/search?q=when:2d+site:as.com/america&hl=es-419&gl=MX&ceid=MX:es-419",
       "cat": "esportes",
@@ -558,45 +558,44 @@
     "pasta": "musicas",
     "segundos": 170,
     "fade_entrada": 2,
-    "fade_saida": 5
+    "fade_saida": 5,
+    "regra_artista": {
+      "distancia_minima": 4,
+      "max_por_edicao": 2
+    }
   },
   "voz_vinheta": "en-US-AndrewNeural",
-"vinhetas": [
-  "You're listening to {nome}. Some music, then more news.",
-  "{nome}. Stay with us.",
-  "Music time on {nome}. We'll be right back.",
-  "This is {nome}. Sit back and enjoy this one.",
-  "Keep it here, {nome}. More stories coming up after the music.",
-
-  "You're listening to {nome}.",
-  "{nome}. Stay tuned.",
-  "This is {nome}. Enjoy the music.",
-  "{nome}. Good music, good company.",
-  "Take a breath. You're with {nome}.",
-
-  "You're tuned in to {nome}. Relax, and enjoy the next song.",
-  "A little music on {nome}, and we'll be right back with you.",
-  "This is {nome}. Turn it up and enjoy the ride.",
-  "{nome}, keeping you company. Here's a song for the road.",
-  "Stay right where you are. {nome} will be right back after this.",
-  "Music on {nome}. Sit back, get comfortable, and enjoy.",
-
-  "You're listening to {nome}, your company for the hours ahead. Sit back, enjoy this song, and we'll be right back with more.",
-  "This is {nome}. Whatever you're doing right now, take a moment, enjoy the music, and stay with us, because there is more on the way.",
-  "Welcome back to the music on {nome}. Make yourself comfortable, let the song play, and we'll be back with you shortly.",
-  "{nome}. Let the music play while we get the next stories ready for you.",
-  "You're with {nome}. Take it easy and enjoy the rhythm.",
-  "{nome}. Fresh stories, great music, right where you left us.",
-  "Keep it locked right here on {nome}. More updates are on the way after the song.",
-  "Good music and good stories. You're right at home with {nome}.",
-  "Time for a quick break on {nome}. We will be right back with more news.",
-  "{nome}. Smooth sounds and straight news. Stay with us.",
-  "Whatever your day looks like, {nome} is right here with you.",
-  "Turn up the volume and enjoy this track on {nome}.",
-  "You are listening to {nome}. We are just getting started."
-],
-
-
+  "vinhetas": [
+    "You're listening to {nome}. Some music, then more news.",
+    "{nome}. Stay with us.",
+    "Music time on {nome}. We'll be right back.",
+    "This is {nome}. Sit back and enjoy this one.",
+    "Keep it here, {nome}. More stories coming up after the music.",
+    "You're listening to {nome}.",
+    "{nome}. Stay tuned.",
+    "This is {nome}. Enjoy the music.",
+    "{nome}. Good music, good company.",
+    "Take a breath. You're with {nome}.",
+    "You're tuned in to {nome}. Relax, and enjoy the next song.",
+    "A little music on {nome}, and we'll be right back with you.",
+    "This is {nome}. Turn it up and enjoy the ride.",
+    "{nome}, keeping you company. Here's a song for the road.",
+    "Stay right where you are. {nome} will be right back after this.",
+    "Music on {nome}. Sit back, get comfortable, and enjoy.",
+    "You're listening to {nome}, your company for the hours ahead. Sit back, enjoy this song, and we'll be right back with more.",
+    "This is {nome}. Whatever you're doing right now, take a moment, enjoy the music, and stay with us, because there is more on the way.",
+    "Welcome back to the music on {nome}. Make yourself comfortable, let the song play, and we'll be back with you shortly.",
+    "{nome}. Let the music play while we get the next stories ready for you.",
+    "You're with {nome}. Take it easy and enjoy the rhythm.",
+    "{nome}. Fresh stories, great music, right where you left us.",
+    "Keep it locked right here on {nome}. More updates are on the way after the song.",
+    "Good music and good stories. You're right at home with {nome}.",
+    "Time for a quick break on {nome}. We will be right back with more news.",
+    "{nome}. Smooth sounds and straight news. Stay with us.",
+    "Whatever your day looks like, {nome} is right here with you.",
+    "Turn up the volume and enjoy this track on {nome}.",
+    "You are listening to {nome}. We are just getting started."
+  ],
   "publicar_pastas": [
     "musicas",
     "pre"
@@ -605,7 +604,6 @@
     "manha": {
       "nome": "The Morning Paper News",
       "tom": "This is the morning edition: energetic but warm, informative, like a morning show.",
-      
       "inicio": [
         {
           "titulo": "Morning message",
@@ -632,14 +630,201 @@
         {
           "titulo": "Morning music",
           "tipo": "musicas",
-          "n": 5,
-          "segundos": 600,
+          "n": 3,
+          "segundos": 9999,
           "vinheta": false
         }
       ],
-      "nota_noticias": "The news segment starts right now, after a long stretch of music: begin with one short, friendly line saying it is time for the news, then go straight into the stories."
+      "nota_noticias": "The news segment starts right now, after a long stretch of music: begin with one short, friendly line saying it is time for the news, then go straight into the stories.",
+      "meta_minutos": 120,
+      "tolerancia_minutos": 5,
+      "grade": [
+        {
+          "titulo": "Top headlines",
+          "tipo": "noticias",
+          "categorias": null,
+          "n_itens": 12,
+          "palavras": 1100,
+          "fala_inicial": "Alex: This is {nome}.",
+          "prompt": "The most important stories of the moment from around the world. Group related stories and give the bigger ones more room.",
+          "vozes": {
+            "Alex": {
+              "gemini": "Kore",
+              "edge": "en-US-AriaNeural"
+            },
+            "Sam": {
+              "gemini": "Puck",
+              "edge": "en-US-GuyNeural"
+            }
+          },
+          "musica_depois": true
+        },
+        {
+          "titulo": "World weather",
+          "tipo": "clima",
+          "n_cidades": 4,
+          "palavras": 400,
+          "prompt": "A friendly weather report for the cities in the material: current conditions, today's range and chance of rain. Add one light, human comment per city. One presenter only.",
+          "vozes": {
+            "Maya": {
+              "gemini": "Aoede",
+              "edge": "en-US-JennyNeural"
+            }
+          }
+        },
+        {
+          "titulo": "The Koreas",
+          "tipo": "noticias",
+          "categorias": [
+            "koreas"
+          ],
+          "n_itens": 9,
+          "palavras": 900,
+          "prompt": "News about North and South Korea. Keep a neutral tone and attribute claims to their source.",
+          "vozes": {
+            "Alex": {
+              "gemini": "Kore",
+              "edge": "en-US-AriaNeural"
+            },
+            "Sam": {
+              "gemini": "Puck",
+              "edge": "en-US-GuyNeural"
+            }
+          }
+        },
+        {
+          "titulo": "NotebookLM: news deep dive",
+          "tipo": "pre",
+          "pasta": "pre/noticias"
+        },
+        {
+          "titulo": "Space and science",
+          "tipo": "noticias",
+          "categorias": [
+            "ciencia"
+          ],
+          "n_itens": 8,
+          "palavras": 700,
+          "prompt": "Space and science stories. Curious and enthusiastic, explain terms simply.",
+          "vozes": {
+            "Alex": {
+              "gemini": "Kore",
+              "edge": "en-US-AriaNeural"
+            },
+            "Sam": {
+              "gemini": "Puck",
+              "edge": "en-US-GuyNeural"
+            }
+          },
+          "musica_depois": true
+        },
+        {
+          "titulo": "World weather, part two",
+          "tipo": "clima",
+          "n_cidades": 4,
+          "palavras": 400,
+          "prompt": "A friendly weather report for the cities in the material: current conditions, today's range and chance of rain. Add one light, human comment per city. One presenter only.",
+          "vozes": {
+            "Maya": {
+              "gemini": "Aoede",
+              "edge": "en-US-JennyNeural"
+            }
+          }
+        },
+        {
+          "titulo": "Technology and AI",
+          "tipo": "noticias",
+          "categorias": [
+            "tech"
+          ],
+          "n_itens": 8,
+          "palavras": 800,
+          "prompt": "Technology and artificial intelligence stories. Explain what happened and why it matters, without hype.",
+          "vozes": {
+            "Alex": {
+              "gemini": "Kore",
+              "edge": "en-US-AriaNeural"
+            },
+            "Sam": {
+              "gemini": "Puck",
+              "edge": "en-US-GuyNeural"
+            }
+          }
+        },
+        {
+          "titulo": "Sports",
+          "tipo": "noticias",
+          "categorias": [
+            "esportes"
+          ],
+          "n_itens": 8,
+          "palavras": 800,
+          "prompt": "Sports desk. Energetic, with friendly rivalry between the two hosts. Mention results and key players only as they appear in the material.",
+          "vozes": {
+            "Jordan": {
+              "gemini": "Charon",
+              "edge": "en-US-DavisNeural"
+            },
+            "Riley": {
+              "gemini": "Leda",
+              "edge": "en-US-AmberNeural"
+            }
+          },
+          "musica_depois": true
+        },
+        {
+          "titulo": "NotebookLM: sports deep dive",
+          "tipo": "pre",
+          "pasta": "pre/esportes"
+        },
+        {
+          "titulo": "World and economy",
+          "tipo": "noticias",
+          "categorias": [
+            "mundo"
+          ],
+          "n_itens": 10,
+          "palavras": 900,
+          "prompt": "Politics, world affairs and the economy, with emphasis on the Middle East, Africa and Asia. No country has priority.",
+          "vozes": {
+            "Alex": {
+              "gemini": "Kore",
+              "edge": "en-US-AriaNeural"
+            },
+            "Sam": {
+              "gemini": "Puck",
+              "edge": "en-US-GuyNeural"
+            }
+          }
+        },
+        {
+          "titulo": "Morning music",
+          "tipo": "musicas",
+          "n": 5,
+          "segundos": 9999,
+          "vinheta": true
+        },
+        {
+          "titulo": "Wrap-up",
+          "tipo": "resumo",
+          "n_itens": 6,
+          "palavras": 400,
+          "ultimo": true,
+          "prompt": "A quick recap of the biggest stories of the hour, then a short sign-off for the whole program.",
+          "vozes": {
+            "Alex": {
+              "gemini": "Kore",
+              "edge": "en-US-AriaNeural"
+            },
+            "Sam": {
+              "gemini": "Puck",
+              "edge": "en-US-GuyNeural"
+            }
+          }
+        }
+      ]
     },
-   "tarde": {
+    "tarde": {
       "nome": "The Afternoon Paper News",
       "tom": "This is the afternoon edition: playful, warm and chatty, like a relaxed magazine show. Light jokes are welcome, but never about tragedies.",
       "inicio": [
@@ -650,23 +835,42 @@
           "fala_inicial": "Alex: Hey, good afternoon, everybody! Sam, are you awake? This is {nome}.",
           "prompt": "A warm, funny opening, in this order: (1) greet the audience and say what day it is, using only the date in the material; (2) the two hosts chat lightly about the afternoon slump and needing coffee, without mentioning any real news; (3) tease what is coming: headlines, weather, science, technology and sports; (4) announce a song. Do not read any news yet. Sam is the sleepy one, Alex is the cheerful one.",
           "vozes": {
-            "Alex": { "gemini": "Kore", "edge": "en-US-AriaNeural" },
-            "Sam":  { "gemini": "Puck", "edge": "en-US-GuyNeural" }
+            "Alex": {
+              "gemini": "Kore",
+              "edge": "en-US-AriaNeural"
+            },
+            "Sam": {
+              "gemini": "Puck",
+              "edge": "en-US-GuyNeural"
+            }
           }
         },
-        { "titulo": "Afternoon music", "tipo": "musicas", "n": 1, "segundos": 170, "vinheta": false }
+        {
+          "titulo": "Afternoon music",
+          "tipo": "musicas",
+          "n": 2,
+          "segundos": 9999,
+          "vinheta": false
+        }
       ],
       "grade": [
         {
           "titulo": "Top headlines",
           "tipo": "noticias",
           "categorias": null,
-          "n_itens": 10,
-          "palavras": 900,
-          "prompt": "The most important stories of the moment from around the world. Group related stories and give the bigger ones more room. Keep the banter light, but treat serious stories seriously.",
+          "n_itens": 11,
+          "palavras": 1100,
+          "fala_inicial": "Alex: This is {nome}.",
+          "prompt": "The most important stories of the moment from around the world. Group related stories and give the bigger ones more room.",
           "vozes": {
-            "Alex": { "gemini": "Kore", "edge": "en-US-AriaNeural" },
-            "Sam":  { "gemini": "Puck", "edge": "en-US-GuyNeural" }
+            "Alex": {
+              "gemini": "Kore",
+              "edge": "en-US-AriaNeural"
+            },
+            "Sam": {
+              "gemini": "Puck",
+              "edge": "en-US-GuyNeural"
+            }
           },
           "musica_depois": true
         },
@@ -676,56 +880,136 @@
           "n_cidades": 4,
           "palavras": 400,
           "prompt": "A friendly weather report for the cities in the material: current conditions, today's range and chance of rain. Add one light, human comment per city. One presenter only.",
-          "vozes": { "Maya": { "gemini": "Aoede", "edge": "en-US-JennyNeural" } }
+          "vozes": {
+            "Maya": {
+              "gemini": "Aoede",
+              "edge": "en-US-JennyNeural"
+            }
+          }
+        },
+        {
+          "titulo": "The Koreas",
+          "tipo": "noticias",
+          "categorias": [
+            "koreas"
+          ],
+          "n_itens": 9,
+          "palavras": 900,
+          "prompt": "News about North and South Korea. Keep a neutral tone and attribute claims to their source.",
+          "vozes": {
+            "Alex": {
+              "gemini": "Kore",
+              "edge": "en-US-AriaNeural"
+            },
+            "Sam": {
+              "gemini": "Puck",
+              "edge": "en-US-GuyNeural"
+            }
+          }
         },
         {
           "titulo": "World and economy",
           "tipo": "noticias",
-          "categorias": ["mundo"],
-          "n_itens": 9,
-          "palavras": 800,
+          "categorias": [
+            "mundo"
+          ],
+          "n_itens": 10,
+          "palavras": 1000,
           "prompt": "Politics, world affairs and the economy, with emphasis on the Middle East, Africa and Asia. No country has priority.",
           "vozes": {
-            "Alex": { "gemini": "Kore", "edge": "en-US-AriaNeural" },
-            "Sam":  { "gemini": "Puck", "edge": "en-US-GuyNeural" }
-          }
-        },
-        {
-          "titulo": "Space and science",
-          "tipo": "noticias",
-          "categorias": ["ciencia"],
-          "n_itens": 7,
-          "palavras": 650,
-          "prompt": "Space and science stories. Curious and enthusiastic, explain terms simply. Sam asks the 'dumb' questions listeners might have, and Alex answers.",
-          "vozes": {
-            "Alex": { "gemini": "Kore", "edge": "en-US-AriaNeural" },
-            "Sam":  { "gemini": "Puck", "edge": "en-US-GuyNeural" }
+            "Alex": {
+              "gemini": "Kore",
+              "edge": "en-US-AriaNeural"
+            },
+            "Sam": {
+              "gemini": "Puck",
+              "edge": "en-US-GuyNeural"
+            }
           },
           "musica_depois": true
         },
         {
+          "titulo": "NotebookLM: sports deep dive",
+          "tipo": "pre",
+          "pasta": "pre/esportes"
+        },
+        {
+          "titulo": "Space and science",
+          "tipo": "noticias",
+          "categorias": [
+            "ciencia"
+          ],
+          "n_itens": 8,
+          "palavras": 800,
+          "prompt": "Space and science stories. Curious and enthusiastic, explain terms simply.",
+          "vozes": {
+            "Alex": {
+              "gemini": "Kore",
+              "edge": "en-US-AriaNeural"
+            },
+            "Sam": {
+              "gemini": "Puck",
+              "edge": "en-US-GuyNeural"
+            }
+          }
+        },
+        {
           "titulo": "Technology and AI",
           "tipo": "noticias",
-          "categorias": ["tech"],
-          "n_itens": 7,
-          "palavras": 650,
+          "categorias": [
+            "tech"
+          ],
+          "n_itens": 8,
+          "palavras": 800,
           "prompt": "Technology and artificial intelligence stories. Explain what happened and why it matters, without hype.",
           "vozes": {
-            "Alex": { "gemini": "Kore", "edge": "en-US-AriaNeural" },
-            "Sam":  { "gemini": "Puck", "edge": "en-US-GuyNeural" }
-          }
+            "Alex": {
+              "gemini": "Kore",
+              "edge": "en-US-AriaNeural"
+            },
+            "Sam": {
+              "gemini": "Puck",
+              "edge": "en-US-GuyNeural"
+            }
+          },
+          "musica_depois": true
         },
         {
           "titulo": "Sports",
           "tipo": "noticias",
-          "categorias": ["esportes"],
-          "n_itens": 8,
-          "palavras": 650,
+          "categorias": [
+            "esportes"
+          ],
+          "n_itens": 9,
+          "palavras": 1000,
           "prompt": "Sports desk. Energetic, with friendly rivalry between the two hosts. Mention results and key players only as they appear in the material.",
           "vozes": {
-            "Jordan": { "gemini": "Charon", "edge": "en-US-DavisNeural" },
-            "Riley":  { "gemini": "Leda", "edge": "en-US-AmberNeural" }
+            "Jordan": {
+              "gemini": "Charon",
+              "edge": "en-US-DavisNeural"
+            },
+            "Riley": {
+              "gemini": "Leda",
+              "edge": "en-US-AmberNeural"
+            }
           }
+        },
+        {
+          "titulo": "NotebookLM: news deep dive",
+          "tipo": "pre",
+          "pasta": "pre/noticias"
+        },
+        {
+          "titulo": "NotebookLM: special program",
+          "tipo": "pre",
+          "pasta": "pre/programas"
+        },
+        {
+          "titulo": "Afternoon music",
+          "tipo": "musicas",
+          "n": 5,
+          "segundos": 9999,
+          "vinheta": true
         },
         {
           "titulo": "Wrap-up",
@@ -733,17 +1017,22 @@
           "n_itens": 6,
           "palavras": 350,
           "ultimo": true,
-          "prompt": "A quick, cheerful recap of the biggest stories, then a warm sign-off for the whole afternoon.",
+          "prompt": "A quick recap of the biggest stories of the hour, then a short sign-off for the whole program.",
           "vozes": {
-            "Alex": { "gemini": "Kore", "edge": "en-US-AriaNeural" },
-            "Sam":  { "gemini": "Puck", "edge": "en-US-GuyNeural" }
+            "Alex": {
+              "gemini": "Kore",
+              "edge": "en-US-AriaNeural"
+            },
+            "Sam": {
+              "gemini": "Puck",
+              "edge": "en-US-GuyNeural"
+            }
           }
         }
-      ]
-},
-
-
-
+      ],
+      "meta_minutos": 120,
+      "tolerancia_minutos": 5
+    },
     "noite": {
       "nome": "The Evening Paper News",
       "tom": "This is the Evening edition: playful, warm and chatty, like a relaxed magazine show. Light jokes are welcome, but never about tragedies.",
@@ -755,126 +1044,221 @@
           "fala_inicial": "Alex: Hey, good Evening, everybody! Sam, are you ready? This is {nome}, and we go together until midnight, sit tight and get ready for the world news, music, show and a lot more",
           "prompt": "A warm, funny opening, in this order: (1) greet the audience and say what day it is, using only the date in the material; (2) the two hosts chat lightly about the end of the day: dinner plans, tired feet and the couch waiting at home, without mentioning any real news; (3) tease what is coming: headlines, weather and sports; (4) announce a song. Do not read any news yet. Alex is the cheerful one, Sam is the one who is already half asleep",
           "vozes": {
-            "Alex": { "gemini": "Kore", "edge": "en-US-AriaNeural" },
-            "Sam":  { "gemini": "Puck", "edge": "en-US-GuyNeural" }
+            "Alex": {
+              "gemini": "Kore",
+              "edge": "en-US-AriaNeural"
+            },
+            "Sam": {
+              "gemini": "Puck",
+              "edge": "en-US-GuyNeural"
+            }
           }
         },
-        { "titulo": "Evening music", "tipo": "musicas", "n": 2, "segundos": 500, "vinheta": true }
+        {
+          "titulo": "Evening music",
+          "tipo": "musicas",
+          "n": 2,
+          "segundos": 9999,
+          "vinheta": true
+        }
       ],
       "grade": [
-          {
+        {
           "titulo": "The Koreas",
           "tipo": "noticias",
-          "categorias": ["koreas"],
-          "n_itens": 8,
-          "palavras": 3000,
-          "prompt": "Keep a neutral tone and always attribute claims to their source, for example 'according to NK News'. Claims from a government or state media are presented as claims, not as facts. For each story: Alex gives one reading of what it could mean, Sam offers a different reading, and they discuss what each reading would imply. They do not cheer for any government. End each story with one short line on what to watch next. Spend at least 220 words per story. Every fact, number and name must come only from the material.",
+          "categorias": [
+            "koreas"
+          ],
+          "n_itens": 10,
+          "palavras": 1500,
+          "prompt": "News about North and South Korea. Keep a neutral tone and attribute claims to their source.",
           "vozes": {
-            "Alex": { "gemini": "Kore", "edge": "en-US-AriaNeural" },
-            "Sam":  { "gemini": "Puck", "edge": "en-US-GuyNeural" }
+            "Alex": {
+              "gemini": "Kore",
+              "edge": "en-US-AriaNeural"
+            },
+            "Sam": {
+              "gemini": "Puck",
+              "edge": "en-US-GuyNeural"
+            }
           }
         },
-        
-        { "titulo": "Evening music", "tipo": "musicas", "n": 2, "segundos": 600, "vinheta": true },
-
         {
-          "titulo": "World weather",
-          "tipo": "clima",
-          "n_cidades": 4,
-          "palavras": 400,
-          "prompt": "A friendly weather report for the cities in the material: current conditions, today's range and chance of rain. Add one light, human comment per city. One presenter only.",
-          "vozes": { "Maya": { "gemini": "Aoede", "edge": "en-US-JennyNeural" } }
+          "titulo": "Evening music",
+          "tipo": "musicas",
+          "n": 4,
+          "segundos": 9999,
+          "vinheta": true
         },
-        {
-          "titulo": "Sports",
-          "tipo": "noticias",
-          "categorias": ["esportes"],
-          "n_itens": 7,
-          "palavras": 3000,
-          "prompt": "A hot-takes sports show with friendly rivalry. Open with a lightning round: Alex and Sam read the results and headlines of the first two stories in a few quick lines each. Then, for each remaining story, Alex defends the favorite or the safe opinion and Sam backs the underdog or the bold opinion. They interrupt each other, tease each other and go back and forth at least three times per story. Predictions are allowed, but they must be called predictions and never stated as facts. After each story, each host gives a score from one to ten for the team or athlete involved and explains it in one line. For injuries, deaths or tragedies, they drop the banter and react with respect. Spend at least 200 words per story. Results, scores, names and numbers must come only from the material.",
-          "vozes": {
-            "Alex": { "gemini": "Kore", "edge": "en-US-AriaNeural" },
-            "Sam":  { "gemini": "Puck", "edge": "en-US-GuyNeural" }
-          }
-        },
-         { "titulo": "Evening music", "tipo": "musicas", "n": 2, "segundos": 500, "vinheta": true },
-
-        {
-          "titulo": "World and economy",
-          "tipo": "noticias",
-          "categorias": ["mundo"],
-          "n_itens": 7,
-          "palavras": 2100,
-          "prompt": "For each story: Alex explains what happened, then Sam asks the hard questions: who gains, who loses, what are the risks and what is still unclear. They weigh the strongest arguments of each side and go back and forth at least three times per story, politely. Do not take a side in wars, elections or disputes between countries: present the best case each side would make and attribute claims to their source. For economy stories, debate what it means for ordinary people. No country has priority. For tragedies, react with respect and do not debate. Spend at least 250 words per story. Every fact, number and name must come only from the material.",
-          "vozes": {
-            "Alex": { "gemini": "Kore", "edge": "en-US-AriaNeural" },
-            "Sam":  { "gemini": "Puck", "edge": "en-US-GuyNeural" }
-          }
-        },
-        { "titulo": "Evening music", "tipo": "musicas", "n": 2, "segundos": 600, "vinheta": true },
-        {
-          "titulo": "Space and science",
-          "tipo": "noticias",
-          "categorias": ["ciencia"],
-          "n_itens": 3,
-          "palavras": 1000,
-          "prompt": "Curious and enthusiastic. For each story: Alex explains the discovery in simple terms, and Sam plays the friendly skeptic who asks 'wait, really?' and 'how do they know that?'. They discuss whether it is a real breakthrough or just a small step, and what scientists still do not know. Explain every technical term in one simple sentence. Do not exaggerate what the material says. Spend at least 220 words per story. Every fact, number and name must come only from the material.",
-          "vozes": {
-            "Alex": { "gemini": "Kore", "edge": "en-US-AriaNeural" },
-            "Sam":  { "gemini": "Puck", "edge": "en-US-GuyNeural" }
-          }
-        },
-        { "titulo": "Evening music", "tipo": "musicas", "n": 2, "segundos": 600, "vinheta": true },
         {
           "titulo": "World weather",
           "tipo": "clima",
           "n_cidades": 8,
-          "palavras": 800,
+          "palavras": 600,
           "prompt": "A friendly weather report for the cities in the material: current conditions, today's range and chance of rain. Add one light, human comment per city. One presenter only.",
-          "vozes": { "Maya": { "gemini": "Aoede", "edge": "en-US-JennyNeural" } }
+          "vozes": {
+            "Maya": {
+              "gemini": "Aoede",
+              "edge": "en-US-JennyNeural"
+            }
+          }
+        },
+        {
+          "titulo": "Sports",
+          "tipo": "noticias",
+          "categorias": [
+            "esportes"
+          ],
+          "n_itens": 10,
+          "palavras": 1500,
+          "prompt": "Sports desk. Energetic, with friendly rivalry between the two hosts. Mention results and key players only as they appear in the material.",
+          "vozes": {
+            "Jordan": {
+              "gemini": "Charon",
+              "edge": "en-US-DavisNeural"
+            },
+            "Riley": {
+              "gemini": "Leda",
+              "edge": "en-US-AmberNeural"
+            }
+          }
+        },
+        {
+          "titulo": "NotebookLM: sports deep dive",
+          "tipo": "pre",
+          "pasta": "pre/esportes"
+        },
+        {
+          "titulo": "Evening music",
+          "tipo": "musicas",
+          "n": 4,
+          "segundos": 9999,
+          "vinheta": true
+        },
+        {
+          "titulo": "World and economy",
+          "tipo": "noticias",
+          "categorias": [
+            "mundo"
+          ],
+          "n_itens": 10,
+          "palavras": 1400,
+          "prompt": "Politics, world affairs and the economy, with emphasis on the Middle East, Africa and Asia. No country has priority.",
+          "vozes": {
+            "Alex": {
+              "gemini": "Kore",
+              "edge": "en-US-AriaNeural"
+            },
+            "Sam": {
+              "gemini": "Puck",
+              "edge": "en-US-GuyNeural"
+            }
+          }
+        },
+        {
+          "titulo": "Space and science",
+          "tipo": "noticias",
+          "categorias": [
+            "ciencia"
+          ],
+          "n_itens": 7,
+          "palavras": 800,
+          "prompt": "Space and science stories. Curious and enthusiastic, explain terms simply.",
+          "vozes": {
+            "Alex": {
+              "gemini": "Kore",
+              "edge": "en-US-AriaNeural"
+            },
+            "Sam": {
+              "gemini": "Puck",
+              "edge": "en-US-GuyNeural"
+            }
+          }
+        },
+        {
+          "titulo": "NotebookLM: news deep dive",
+          "tipo": "pre",
+          "pasta": "pre/noticias"
+        },
+        {
+          "titulo": "Evening music",
+          "tipo": "musicas",
+          "n": 4,
+          "segundos": 9999,
+          "vinheta": true
         },
         {
           "titulo": "Technology and AI",
           "tipo": "noticias",
-          "categorias": ["tech"],
-          "n_itens": 8,
-          "palavras": 3000,
+          "categorias": [
+            "tech"
+          ],
+          "n_itens": 10,
+          "palavras": 1400,
           "prompt": "Technology and artificial intelligence stories. Explain what happened and why it matters, without hype.",
           "vozes": {
-            "Alex": { "gemini": "Kore", "edge": "en-US-AriaNeural" },
-            "Sam":  { "gemini": "Puck", "edge": "en-US-GuyNeural" }
+            "Alex": {
+              "gemini": "Kore",
+              "edge": "en-US-AriaNeural"
+            },
+            "Sam": {
+              "gemini": "Puck",
+              "edge": "en-US-GuyNeural"
+            }
           }
         },
-        
-
-        { "titulo": "Evening music", "tipo": "musicas", "n": 3, "segundos": 1000, "vinheta": true },
         {
           "titulo": "Top headlines",
           "tipo": "noticias",
-          "categorias": ["mundo"],
-          "n_itens": 10,
-          "palavras": 3000,
-          "prompt": "Cover each story in depth: explain what happened, why it matters and what could come next. After each story, each host gives a short personal take. Spend at least 200 words per story. Opinions are allowed, but every fact, number and name must come only from the material.",
+          "categorias": null,
+          "n_itens": 12,
+          "palavras": 1500,
+          "fala_inicial": "Alex: This is {nome}.",
+          "prompt": "The most important stories of the moment from around the world. Group related stories and give the bigger ones more room.",
           "vozes": {
-            "Alex": { "gemini": "Kore", "edge": "en-US-AriaNeural" },
-            "Sam":  { "gemini": "Puck", "edge": "en-US-GuyNeural" }
+            "Alex": {
+              "gemini": "Kore",
+              "edge": "en-US-AriaNeural"
+            },
+            "Sam": {
+              "gemini": "Puck",
+              "edge": "en-US-GuyNeural"
+            }
           }
         },
-
-      { "titulo": "Evening music", "tipo": "musicas", "n": 4, "segundos": 1000, "vinheta": true },
-      {
-        "titulo": "Wrap-up",
-        "tipo": "resumo",
-        "n_itens": 10,
-        "palavras": 600,
-        "ultimo": true,
-        "prompt": "A quick, cheerful recap of the biggest stories of the day, then a warm good night to the audience, wishing them a good rest and thanking them for the company.",
-        "vozes": {
-          "Alex": { "gemini": "Kore", "edge": "en-US-AriaNeural" },
-          "Sam":  { "gemini": "Puck", "edge": "en-US-GuyNeural" }
+        {
+          "titulo": "NotebookLM: special program",
+          "tipo": "pre",
+          "pasta": "pre/programas"
+        },
+        {
+          "titulo": "Evening music",
+          "tipo": "musicas",
+          "n": 5,
+          "segundos": 9999,
+          "vinheta": true
+        },
+        {
+          "titulo": "Wrap-up",
+          "tipo": "resumo",
+          "n_itens": 8,
+          "palavras": 500,
+          "ultimo": true,
+          "prompt": "A quick recap of the biggest stories of the hour, then a short sign-off for the whole program.",
+          "vozes": {
+            "Alex": {
+              "gemini": "Kore",
+              "edge": "en-US-AriaNeural"
+            },
+            "Sam": {
+              "gemini": "Puck",
+              "edge": "en-US-GuyNeural"
+            }
+          }
         }
-      }
-      ]
+      ],
+      "meta_minutos": 180,
+      "tolerancia_minutos": 5
     }
   },
   "fuso": "America/Sao_Paulo"

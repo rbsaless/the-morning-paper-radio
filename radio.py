@@ -337,6 +337,42 @@ def para_mp3(pcm, caminho):
 EXT = (".mp3", ".m4a", ".ogg", ".opus", ".wav", ".flac", ".webm")
 
 
+def artista_de(nome_arquivo):
+    """Artista aproximado a partir do nome do arquivo (antes de ' - ', '--' ou espaços duplos)."""
+    base = os.path.splitext(os.path.basename(nome_arquivo))[0]
+    for sep in (" -- ", " - ", "   ", " --", " -"):
+        if sep in base:
+            return base.split(sep)[0].strip().lower()
+    return " ".join(base.split()[:2]).strip().lower()
+
+
+def tirar_do_saco(estado, chave, itens, evitar=None):
+    """Shuffle bag persistido no estado: cada item toca uma vez por ciclo,
+    e um novo ciclo só começa depois de esgotar a lista."""
+    sacos = estado.setdefault("sacos", {})
+    saco = [x for x in sacos.get(chave, []) if x in itens]
+    if not saco:
+        saco = list(itens)
+        random.shuffle(saco)
+        if evitar and len(saco) > 1 and saco[-1] == evitar:
+            saco[-1], saco[0] = saco[0], saco[-1]
+    item = saco.pop()
+    sacos[chave] = saco
+    return item
+
+
+def duracao_total(blocos):
+    return sum(b.get("duracao", 0) for b in blocos)
+
+
+def falta_para_meta(total_seg, meta_min, tolerancia_min):
+    """Segundos que faltam para entrar na faixa da meta (0 se já estiver nela ou acima)."""
+    if not meta_min:
+        return 0
+    piso = (meta_min - tolerancia_min) * 60
+    return max(0, piso - total_seg)
+
+
 def sorteia_musica(estado):
     pasta = os.path.join(RAIZ, CFG["musica"]["pasta"])
     if not os.path.isdir(pasta):
@@ -344,10 +380,43 @@ def sorteia_musica(estado):
     todas = sorted(f for f in os.listdir(pasta) if f.lower().endswith(EXT))
     if not todas:
         return None
+    regra = CFG.get("musica", {}).get("regra_artista", {})
+    distancia = regra.get("distancia_minima", 4)
+    maximo = regra.get("max_por_edicao", 2)
+    recentes_artistas = estado.setdefault("_artistas", [])
+    contagem = estado.setdefault("_contagem_artistas", {})
+
+    def aceitavel(f, relaxar=False):
+        a = artista_de(f)
+        if a in recentes_artistas[-distancia:]:
+            return False
+        if not relaxar and contagem.get(a, 0) >= maximo:
+            return False
+        return True
+
+    # tenta tirar do saco respeitando a regra; devolve ao saco o que não servir
+    sacos = estado.setdefault("sacos", {})
+    saco = [x for x in sacos.get("musicas", []) if x in todas]
+    if not saco:
+        saco = list(todas)
+        random.shuffle(saco)
+    escolhida = None
+    for relaxar in (False, True):
+        for i in range(len(saco) - 1, -1, -1):
+            if aceitavel(saco[i], relaxar):
+                escolhida = saco.pop(i)
+                break
+        if escolhida:
+            break
+    if not escolhida:  # regra impossível com o acervo restante: pega qualquer uma
+        escolhida = saco.pop()
+    sacos["musicas"] = saco
     recentes = estado.get("musicas", [])
-    f = random.choice([x for x in todas if x not in recentes] or todas)
-    estado["musicas"] = (recentes + [f])[-max(1, len(todas) // 2):]
-    return os.path.join(pasta, f)
+    estado["musicas"] = (recentes + [escolhida])[-len(todas):]
+    a = artista_de(escolhida)
+    recentes_artistas.append(a)
+    contagem[a] = contagem.get(a, 0) + 1
+    return os.path.join(pasta, escolhida)
 
 
 def info_musica(caminho):
@@ -396,11 +465,11 @@ def montar_faixa(caminho, saida, dur, voz_pcm, limite=None, voz_fim=None):
     return T
 
 
-def adicionar_musica(estado, pasta, blocos, com_vinheta=True, limite=None, chamar_noticia=False):
+def adicionar_musica(estado, pasta, blocos, com_vinheta=True, limite=None, chamar_noticia=False, inserir_antes_de=None):
     caminho = sorteia_musica(estado)
     if not caminho:
         print("  (pasta de músicas vazia ou ausente; sem música neste ponto)")
-        return
+        return None
     frases = [com_nome(f) for f in CFG.get("vinhetas", [])]
     k = estado.get("vinheta_idx", 0)
     estado["vinheta_idx"] = k + 1
@@ -426,14 +495,19 @@ def adicionar_musica(estado, pasta, blocos, com_vinheta=True, limite=None, chama
     for v in ([voz, None] if voz else [None]):
         try:
             T = montar_faixa(caminho, os.path.join(pasta, arq), dur, v, limite, voz_fim)
-            blocos.append({"titulo": "Music: " + nome, "arquivo": arq,
-                          "duracao": round(T), "tipo": "musica"})
+            bloco = {"titulo": "Music: " + nome, "arquivo": arq,
+                     "duracao": round(T), "tipo": "musica"}
+            if inserir_antes_de is None:
+                blocos.append(bloco)
+            else:
+                blocos.insert(inserir_antes_de, bloco)
             print(
                 f"Música: {nome} ({round(T)}s{', com vinheta' if v else ''})")
-            return
+            return round(T)
         except subprocess.CalledProcessError as e:
             print(
                 f"  [aviso] mixagem {'com' if v else 'sem'} vinheta falhou: {e}")
+    return None
 
 
 # ---------- principal ----------
@@ -463,15 +537,16 @@ def adicionar_pre(estado, b, blocos):
     arqs = sorted(f for f in os.listdir(pasta) if f.lower().endswith(
         EXT)) if os.path.isdir(pasta) else []
     if not arqs:
-        print(f"  (pasta {b['pasta']} vazia ou ausente; bloco ignorado)")
-        return
-    usados = estado.setdefault("pre", {}).get(b["pasta"], [])
-    f = random.choice([a for a in arqs if a not in usados] or arqs)
-    estado["pre"][b["pasta"]] = (usados + [f])[-max(1, len(arqs) // 2):]
+        print(f"  (pasta {b['pasta']} vazia ou ausente; bloco '{b['titulo']}' ignorado)")
+        return None
+    ultimo = estado.setdefault("pre", {}).get(b["pasta"], [None])[-1]
+    f = tirar_do_saco(estado, "pre:" + b["pasta"], arqs, evitar=ultimo)
+    estado["pre"][b["pasta"]] = (estado["pre"].get(b["pasta"], []) + [f])[-len(arqs):]
     dur, nome = info_musica(os.path.join(pasta, f))
     blocos.append({"titulo": f"{b['titulo']}: {nome}", "url": urllib.parse.quote(b["pasta"] + "/" + f),
                    "duracao": round(dur), "tipo": "pre"})
-    print(f"Pré-gravado: {f} ({round(dur)}s)")
+    print(f"Pré-gravado [{b['pasta']}]: {f} ({round(dur)}s)")
+    return round(dur)
 
 
 def publicar_estaticos():
@@ -658,6 +733,27 @@ def main():
         shutil.rmtree(pasta, ignore_errors=True)
         sys.exit("Nenhum bloco falado foi gerado.")
 
+    # Programação longa: se faltar duração para a meta da edição (pasta de
+    # NotebookLM vazia, episódio curto, bloco que falhou), completa com
+    # músicas inteiras antes do encerramento, sem cortar nada já gerado.
+    meta = ED.get("meta_minutos")
+    tolerancia = ED.get("tolerancia_minutos", 5)
+    total = duracao_total(blocos)
+    print(f"Duração antes da compensação: {total // 60} min {total % 60} s "
+          f"(meta {meta} min ± {tolerancia})")
+    tentativas = 0
+    while falta_para_meta(duracao_total(blocos), meta, tolerancia) > 0 and tentativas < 40:
+        tentativas += 1
+        pos = len(blocos) - 1 if blocos and blocos[-1]["titulo"] == "Wrap-up" else None
+        if adicionar_musica(estado, pasta, blocos, com_vinheta=False,
+                            limite=9999, inserir_antes_de=pos) is None:
+            print("  [aviso] sem músicas para compensar a duração.")
+            break
+    total = duracao_total(blocos)
+    if meta and not (meta - tolerancia) * 60 <= total <= (meta + tolerancia) * 60:
+        print(f"  [aviso] duração final fora da tolerância: {total // 60} min "
+              f"(meta {meta} ± {tolerancia})")
+
     open(os.path.join(pasta, "roteiro.txt"), "w",
          encoding="utf-8").write("\n\n".join(roteiros))
     man_path = os.path.join(SITE, "programas.json")
@@ -674,6 +770,7 @@ def main():
     json.dump(man, open(man_path, "w"), indent=1)
     publicar_estaticos()
     json.dump({"vistos": vistos, "clima_idx": idx_clima % len(cidades), "musicas": estado.get("musicas", []),
+               "sacos": estado.get("sacos", {}),
                "vinheta_idx": estado.get("vinheta_idx", 0),
                "vinheta_fim_idx": estado.get("vinheta_fim_idx", 0), "pre": estado.get("pre", {})}, open(ESTADO, "w"))
     enviar_telegram(pid, blocos, pasta)

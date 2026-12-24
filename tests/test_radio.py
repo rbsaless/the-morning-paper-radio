@@ -1,0 +1,78 @@
+import json
+import os
+import random
+import sys
+import unittest
+
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
+import radio  # noqa: E402
+
+
+class TestArtista(unittest.TestCase):
+    def test_formatos_de_nome(self):
+        self.assertEqual(radio.artista_de("Merle Haggard - Big City.webm"), "merle haggard")
+        self.assertEqual(radio.artista_de("Conway Twitty -- Hello Darlin'.webm"), "conway twitty")
+        self.assertEqual(radio.artista_de("Don Williams   Love Is On A Roll.webm"), "don williams")
+
+
+class TestSaco(unittest.TestCase):
+    def test_nao_repete_ate_esgotar(self):
+        random.seed(7)
+        estado, itens = {}, ["a.mp3", "b.mp3", "c.mp3", "d.mp3"]
+        sorteados = [radio.tirar_do_saco(estado, "pre:x", itens) for _ in itens]
+        self.assertEqual(sorted(sorteados), itens)
+
+    def test_novo_ciclo_evita_o_ultimo(self):
+        random.seed(7)
+        estado, itens = {}, ["a.mp3", "b.mp3"]
+        primeiro = radio.tirar_do_saco(estado, "pre:x", itens)
+        radio.tirar_do_saco(estado, "pre:x", itens)
+        terceiro = radio.tirar_do_saco(estado, "pre:x", itens, evitar=primeiro)
+        self.assertNotEqual(terceiro, primeiro)
+
+    def test_item_removido_sai_do_saco(self):
+        estado = {"sacos": {"pre:x": ["sumiu.mp3", "b.mp3"]}}
+        self.assertEqual(radio.tirar_do_saco(estado, "pre:x", ["a.mp3", "b.mp3"]), "b.mp3")
+
+
+class TestMeta(unittest.TestCase):
+    def test_falta_para_meta(self):
+        self.assertEqual(radio.falta_para_meta(100 * 60, 120, 5), 15 * 60)
+        self.assertEqual(radio.falta_para_meta(118 * 60, 120, 5), 0)
+        self.assertEqual(radio.falta_para_meta(130 * 60, 120, 5), 0)
+        self.assertEqual(radio.falta_para_meta(0, None, 5), 0)
+
+    def test_duracao_total(self):
+        self.assertEqual(radio.duracao_total([{"duracao": 60}, {"duracao": 30}, {}]), 90)
+
+
+class TestConfig(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        raiz = os.path.join(os.path.dirname(__file__), "..")
+        cls.cfg = json.load(open(os.path.join(raiz, "config.json"), encoding="utf-8"))
+        cls.workflow = open(os.path.join(
+            raiz, ".github", "workflows", "radio.yml"), encoding="utf-8").read()
+
+    def test_metas_das_edicoes(self):
+        metas = {nome: e["meta_minutos"] for nome, e in self.cfg["edicoes"].items()}
+        self.assertEqual(metas, {"manha": 120, "tarde": 120, "noite": 180})
+
+    def test_blocos_notebooklm_nas_grades(self):
+        for nome, edicao in self.cfg["edicoes"].items():
+            pastas = [b["pasta"] for b in edicao.get("inicio", []) + edicao.get("grade", [])
+                      if b["tipo"] == "pre"]
+            self.assertIn("pre/noticias", pastas, nome)
+            self.assertIn("pre/esportes", pastas, nome)
+        manha = [b["pasta"] for b in self.cfg["edicoes"]["manha"]["inicio"]
+                 if b["tipo"] == "pre"]
+        self.assertIn("pre/pregacao", manha)
+
+    def test_workflow_somente_manual(self):
+        self.assertIn("workflow_dispatch", self.workflow)
+        for gatilho in ("schedule:", "push:", "pull_request:"):
+            self.assertNotIn(gatilho, self.workflow)
+
+
+if __name__ == "__main__":
+    unittest.main()
