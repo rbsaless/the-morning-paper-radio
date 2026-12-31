@@ -79,6 +79,16 @@ class TestConfig(unittest.TestCase):
         self.assertIn("NBA Christmas Day", material)
         self.assertIn("NFL Christmas Day", material)
 
+    def test_vinhetas_nas_tres_edicoes(self):
+        # Manhã, tarde e noite: todo bloco de músicas toca com vinheta falada.
+        self.assertEqual(set(self.cfg["edicoes"]), {"manha", "tarde", "noite"})
+        for nome, edicao in self.cfg["edicoes"].items():
+            blocos = [b for b in edicao.get("inicio", []) + edicao.get("grade", [])
+                      if b["tipo"] == "musicas"]
+            self.assertTrue(blocos, nome)
+            for b in blocos:
+                self.assertTrue(b.get("vinheta"), f"{nome}: {b['titulo']}")
+
     def test_workflow_somente_manual(self):
         self.assertIn("workflow_dispatch", self.workflow)
         for gatilho in ("schedule:", "push:", "pull_request:"):

@@ -750,7 +750,7 @@ def main():
     while falta_para_meta(duracao_total(blocos), meta, tolerancia) > 0 and tentativas < 40:
         tentativas += 1
         pos = len(blocos) - 1 if blocos and blocos[-1]["titulo"] == "Wrap-up" else None
-        if adicionar_musica(estado, pasta, blocos, com_vinheta=False,
+        if adicionar_musica(estado, pasta, blocos, com_vinheta=True,
                             limite=9999, inserir_antes_de=pos) is None:
             print("  [aviso] sem músicas para compensar a duração.")
             break

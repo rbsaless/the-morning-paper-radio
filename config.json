@@ -631,7 +631,7 @@
           "tipo": "musicas",
           "n": 2,
           "segundos": 9999,
-          "vinheta": false
+          "vinheta": true
         },
         {
           "titulo": "Top headlines",
@@ -689,7 +689,7 @@
           "tipo": "musicas",
           "n": 1,
           "segundos": 9999,
-          "vinheta": false
+          "vinheta": true
         },
         {
           "titulo": "The Koreas",
@@ -740,7 +740,7 @@
           "tipo": "musicas",
           "n": 3,
           "segundos": 9999,
-          "vinheta": false
+          "vinheta": true
         },
         {
           "titulo": "Space and science",
@@ -801,7 +801,7 @@
           "tipo": "musicas",
           "n": 1,
           "segundos": 9999,
-          "vinheta": false
+          "vinheta": true
         },
         {
           "titulo": "Technology and AI",
@@ -828,7 +828,7 @@
           "tipo": "musicas",
           "n": 2,
           "segundos": 9999,
-          "vinheta": false
+          "vinheta": true
         },
         {
           "titulo": "Sports",
@@ -880,7 +880,7 @@
           "tipo": "musicas",
           "n": 5,
           "segundos": 9999,
-          "vinheta": false
+          "vinheta": true
         },
         {
           "titulo": "Wrap-up",
@@ -928,7 +928,7 @@
           "tipo": "musicas",
           "n": 2,
           "segundos": 9999,
-          "vinheta": false
+          "vinheta": true
         }
       ],
       "grade": [
