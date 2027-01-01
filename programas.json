@@ -1,0 +1,495 @@
+{
+ "programas": [
+  {
+   "id": "20261224-1426-manha",
+   "criado": "2026-12-24T14:26:14.881594+00:00",
+   "edicao": "manha",
+   "nome": "The Morning Paper News",
+   "blocos": [
+    {
+     "titulo": "Good morning, New York",
+     "arquivo": "01.mp3",
+     "duracao": 66
+    },
+    {
+     "titulo": "Music: George Jones - The Race Is On",
+     "arquivo": "02.mp3",
+     "duracao": 129,
+     "tipo": "musica"
+    },
+    {
+     "titulo": "Music: Tom T. Hall - That's How I Got To Memphis",
+     "arquivo": "03.mp3",
+     "duracao": 182,
+     "tipo": "musica"
+    },
+    {
+     "titulo": "Top headlines",
+     "arquivo": "04.mp3",
+     "duracao": 412
+    },
+    {
+     "titulo": "World weather",
+     "arquivo": "05.mp3",
+     "duracao": 107
+    },
+    {
+     "titulo": "Commercial break: NBA Christmas Day",
+     "arquivo": "06.mp3",
+     "duracao": 67
+    },
+    {
+     "titulo": "Music: John Conlee - Common Man",
+     "arquivo": "07.mp3",
+     "duracao": 162,
+     "tipo": "musica"
+    },
+    {
+     "titulo": "The Koreas",
+     "arquivo": "08.mp3",
+     "duracao": 214
+    },
+    {
+     "titulo": "Commercial break: NFL Christmas Day",
+     "arquivo": "09.mp3",
+     "duracao": 88
+    },
+    {
+     "titulo": "Music: I Was Country When Country Wasn't Cool by Barbara Mandrell and George Jones",
+     "arquivo": "10.mp3",
+     "duracao": 220,
+     "tipo": "musica"
+    },
+    {
+     "titulo": "Music: Merle Haggard, I think I'll just stay here and drink.",
+     "arquivo": "11.mp3",
+     "duracao": 270,
+     "tipo": "musica"
+    },
+    {
+     "titulo": "Music: Merle Haggard - Today I Started Loving You Again ORIGINAL",
+     "arquivo": "12.mp3",
+     "duracao": 140,
+     "tipo": "musica"
+    },
+    {
+     "titulo": "Space and science",
+     "arquivo": "13.mp3",
+     "duracao": 264
+    },
+    {
+     "titulo": "World weather, part two",
+     "arquivo": "14.mp3",
+     "duracao": 102
+    },
+    {
+     "titulo": "Commercial break: still to come",
+     "arquivo": "15.mp3",
+     "duracao": 98
+    },
+    {
+     "titulo": "Music: Don Williams - Tulsa time (+lyrics)",
+     "arquivo": "16.mp3",
+     "duracao": 191,
+     "tipo": "musica"
+    },
+    {
+     "titulo": "Music: Why Have You Left The One You Left Me For - Crystal Gayle",
+     "arquivo": "17.mp3",
+     "duracao": 174,
+     "tipo": "musica"
+    },
+    {
+     "titulo": "Music: Hank Williams Jr & Hank Williams Sr- There's A Tear In My Beer (Excellent Quality)+(Lyrics)",
+     "arquivo": "18.mp3",
+     "duracao": 173,
+     "tipo": "musica"
+    },
+    {
+     "titulo": "Sports",
+     "arquivo": "19.mp3",
+     "duracao": 210
+    },
+    {
+     "titulo": "World and economy",
+     "arquivo": "20.mp3",
+     "duracao": 361
+    },
+    {
+     "titulo": "Music: Gene Watson - Got No Reason For Goin' Home",
+     "arquivo": "21.mp3",
+     "duracao": 164,
+     "tipo": "musica"
+    },
+    {
+     "titulo": "Music: Johnny Paycheck \uff02(Don't Take Her) She's All I Got\uff02",
+     "arquivo": "22.mp3",
+     "duracao": 175,
+     "tipo": "musica"
+    },
+    {
+     "titulo": "Music: The Ride -- David Allan Coe",
+     "arquivo": "23.mp3",
+     "duracao": 188,
+     "tipo": "musica"
+    },
+    {
+     "titulo": "Music: John Denver - Thank God I'm A Country Boy (Official Audio)",
+     "arquivo": "24.mp3",
+     "duracao": 195,
+     "tipo": "musica"
+    },
+    {
+     "titulo": "Music: John Anderson - Swingin'",
+     "arquivo": "25.mp3",
+     "duracao": 191,
+     "tipo": "musica"
+    },
+    {
+     "titulo": "Music: Ronnie Milsap - She Keeps The Home Fires Burning with Lyrics",
+     "arquivo": "27.mp3",
+     "duracao": 238,
+     "tipo": "musica"
+    },
+    {
+     "titulo": "Music: B.J Thomas ANOTHER SOMEBODY DONE SOMEBODY WRONG",
+     "arquivo": "28.mp3",
+     "duracao": 206,
+     "tipo": "musica"
+    },
+    {
+     "titulo": "Music: Conway Twitty - Linda On My Mind",
+     "arquivo": "29.mp3",
+     "duracao": 159,
+     "tipo": "musica"
+    },
+    {
+     "titulo": "Music: Ricky Van Shelton - Backroads",
+     "arquivo": "30.mp3",
+     "duracao": 224,
+     "tipo": "musica"
+    },
+    {
+     "titulo": "Music: Jerry Reed \uff02She Got the Goldmine, I got The Shaft\uff02",
+     "arquivo": "31.mp3",
+     "duracao": 202,
+     "tipo": "musica"
+    },
+    {
+     "titulo": "Music: Six Days on the Road Dave Dudley",
+     "arquivo": "32.mp3",
+     "duracao": 143,
+     "tipo": "musica"
+    },
+    {
+     "titulo": "Music: Dolly Parton - I Will Always Love You (Official Audio)",
+     "arquivo": "33.mp3",
+     "duracao": 178,
+     "tipo": "musica"
+    },
+    {
+     "titulo": "Music: Holly Dunn Daddy's Hands [Lyrcis]",
+     "arquivo": "34.mp3",
+     "duracao": 210,
+     "tipo": "musica"
+    },
+    {
+     "titulo": "Music: Steve Wariner - Lonely Women Make Good Lovers",
+     "arquivo": "35.mp3",
+     "duracao": 195,
+     "tipo": "musica"
+    },
+    {
+     "titulo": "Music: Merle Haggard -- Big City",
+     "arquivo": "36.mp3",
+     "duracao": 178,
+     "tipo": "musica"
+    },
+    {
+     "titulo": "Music: Hank Williams jr - Family tradition",
+     "arquivo": "37.mp3",
+     "duracao": 240,
+     "tipo": "musica"
+    },
+    {
+     "titulo": "Music: Mammas, Don't Let Your Babies Grow Up To Be Cowboys (Waylon & Willie) w\u29f8 lyrics",
+     "arquivo": "38.mp3",
+     "duracao": 154,
+     "tipo": "musica"
+    },
+    {
+     "titulo": "Wrap-up",
+     "arquivo": "26.mp3",
+     "duracao": 77
+    }
+   ]
+  },
+  {
+   "id": "20270101-1628-tarde",
+   "criado": "2027-01-01T17:11:26.820223+00:00",
+   "edicao": "tarde",
+   "nome": "The Afternoon Paper News",
+   "blocos": [
+    {
+     "titulo": "Welcome",
+     "tipo": "falado",
+     "arquivo": "01.mp3",
+     "duracao": 168,
+     "origem": "gemini"
+    },
+    {
+     "titulo": "Music: Merle Haggard - Swinging Doors",
+     "tipo": "musica",
+     "arquivo": "02.mp3",
+     "duracao": 172,
+     "origem": "musica",
+     "vinheta": true
+    },
+    {
+     "titulo": "Music: Patsy Cline-Walkin' After Midnight",
+     "tipo": "musica",
+     "arquivo": "03.mp3",
+     "duracao": 168,
+     "origem": "musica",
+     "vinheta": true
+    },
+    {
+     "titulo": "Top headlines",
+     "tipo": "falado",
+     "arquivo": "04.mp3",
+     "duracao": 424,
+     "origem": "gemini"
+    },
+    {
+     "titulo": "World weather",
+     "tipo": "falado",
+     "arquivo": "05.mp3",
+     "duracao": 140,
+     "origem": "gemini"
+    },
+    {
+     "titulo": "Commercial break",
+     "tipo": "falado",
+     "arquivo": "06.mp3",
+     "duracao": 91,
+     "origem": "gemini"
+    },
+    {
+     "titulo": "Music: Don Williams   Love Is On A Roll",
+     "tipo": "musica",
+     "arquivo": "07.mp3",
+     "duracao": 218,
+     "origem": "musica",
+     "vinheta": true
+    },
+    {
+     "titulo": "The Koreas",
+     "tipo": "falado",
+     "arquivo": "08.mp3",
+     "duracao": 336,
+     "origem": "gemini"
+    },
+    {
+     "titulo": "Commercial break",
+     "tipo": "falado",
+     "arquivo": "09.mp3",
+     "duracao": 91,
+     "origem": "gemini"
+    },
+    {
+     "titulo": "Music: Loretta Lynn And Conway Twitty - Louisiana Woman Mississippi Man",
+     "tipo": "musica",
+     "arquivo": "10.mp3",
+     "duracao": 149,
+     "origem": "musica",
+     "vinheta": true
+    },
+    {
+     "titulo": "Music: Steve Wariner - The Weekend",
+     "tipo": "musica",
+     "arquivo": "11.mp3",
+     "duracao": 230,
+     "origem": "musica",
+     "vinheta": true
+    },
+    {
+     "titulo": "Music: Waylon Jennings Luckenbach Texas",
+     "tipo": "musica",
+     "arquivo": "12.mp3",
+     "duracao": 200,
+     "origem": "musica",
+     "vinheta": true
+    },
+    {
+     "titulo": "Space and science",
+     "tipo": "falado",
+     "arquivo": "13.mp3",
+     "duracao": 277,
+     "origem": "claude"
+    },
+    {
+     "titulo": "World weather, part two",
+     "tipo": "falado",
+     "arquivo": "14.mp3",
+     "duracao": 146,
+     "origem": "claude"
+    },
+    {
+     "titulo": "Commercial break",
+     "tipo": "falado",
+     "arquivo": "15.mp3",
+     "duracao": 89,
+     "origem": "gemini"
+    },
+    {
+     "titulo": "Music: Alabama- Love in the First Degree",
+     "tipo": "musica",
+     "arquivo": "16.mp3",
+     "duracao": 196,
+     "origem": "musica",
+     "vinheta": true
+    },
+    {
+     "titulo": "Technology and AI",
+     "tipo": "falado",
+     "arquivo": "17.mp3",
+     "duracao": 322,
+     "origem": "claude"
+    },
+    {
+     "titulo": "Music: Lookin' for Love",
+     "tipo": "musica",
+     "arquivo": "18.mp3",
+     "duracao": 220,
+     "origem": "musica",
+     "vinheta": true
+    },
+    {
+     "titulo": "Music: Don Williams - I Believe In You",
+     "tipo": "musica",
+     "arquivo": "19.mp3",
+     "duracao": 249,
+     "origem": "musica",
+     "vinheta": true
+    },
+    {
+     "titulo": "Sports",
+     "tipo": "falado",
+     "arquivo": "20.mp3",
+     "duracao": 319,
+     "origem": "claude"
+    },
+    {
+     "titulo": "World and economy",
+     "tipo": "falado",
+     "arquivo": "21.mp3",
+     "duracao": 383,
+     "origem": "claude"
+    },
+    {
+     "titulo": "Music: JUICE NEWTON - Queen Of Hearts",
+     "tipo": "musica",
+     "arquivo": "22.mp3",
+     "duracao": 211,
+     "origem": "musica",
+     "vinheta": true
+    },
+    {
+     "titulo": "Music: Merle Haggard - Workin' Man Blues",
+     "tipo": "musica",
+     "arquivo": "23.mp3",
+     "duracao": 152,
+     "origem": "musica",
+     "vinheta": true
+    },
+    {
+     "titulo": "Music: Willie Nelson - On The Road Again (Official Audio)",
+     "tipo": "musica",
+     "arquivo": "24.mp3",
+     "duracao": 154,
+     "origem": "musica",
+     "vinheta": true
+    },
+    {
+     "titulo": "Music: Gary Stewart - An Empty Glass",
+     "tipo": "musica",
+     "arquivo": "25.mp3",
+     "duracao": 221,
+     "origem": "musica",
+     "vinheta": true
+    },
+    {
+     "titulo": "Music: Kenny Rogers - The Gambler",
+     "tipo": "musica",
+     "arquivo": "26.mp3",
+     "duracao": 211,
+     "origem": "musica",
+     "vinheta": true
+    },
+    {
+     "titulo": "Music: Charley Pride Kiss an angel good morning Lyrics",
+     "tipo": "musica",
+     "arquivo": "28.mp3",
+     "duracao": 132,
+     "origem": "musica",
+     "vinheta": true
+    },
+    {
+     "titulo": "Music: George Jones - Tennessee Whiskey",
+     "tipo": "musica",
+     "arquivo": "29.mp3",
+     "duracao": 173,
+     "origem": "musica",
+     "vinheta": true
+    },
+    {
+     "titulo": "Music: Old Hippie",
+     "tipo": "musica",
+     "arquivo": "30.mp3",
+     "duracao": 245,
+     "origem": "musica",
+     "vinheta": true
+    },
+    {
+     "titulo": "Music: Conway Twitty   Goodbye Time",
+     "tipo": "musica",
+     "arquivo": "31.mp3",
+     "duracao": 202,
+     "origem": "musica",
+     "vinheta": true
+    },
+    {
+     "titulo": "Music: Dan Seals Bop Lyrics",
+     "tipo": "musica",
+     "arquivo": "32.mp3",
+     "duracao": 210,
+     "origem": "musica",
+     "vinheta": true
+    },
+    {
+     "titulo": "Music: I'M SO LONESOME I COULD CRY (1949) by Hank Williams",
+     "tipo": "musica",
+     "arquivo": "33.mp3",
+     "duracao": 181,
+     "origem": "musica",
+     "vinheta": true
+    },
+    {
+     "titulo": "Music: Eastbound and Down - Jerry Reed",
+     "tipo": "musica",
+     "arquivo": "34.mp3",
+     "duracao": 163,
+     "origem": "musica",
+     "vinheta": true
+    },
+    {
+     "titulo": "Wrap-up",
+     "tipo": "falado",
+     "arquivo": "27.mp3",
+     "duracao": 77,
+     "origem": "gemini"
+    }
+   ]
+  }
+ ]
+}
