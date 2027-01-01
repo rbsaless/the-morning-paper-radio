@@ -921,7 +921,8 @@
               "gemini": "Puck",
               "edge": "en-US-GuyNeural"
             }
-          }
+          },
+          "prioridade_voz": 1
         },
         {
           "titulo": "Afternoon music",
@@ -936,7 +937,7 @@
           "titulo": "Top headlines",
           "tipo": "noticias",
           "categorias": null,
-          "n_itens": 11,
+          "n_itens": 12,
           "palavras": 1100,
           "fala_inicial": "Alex: This is {nome}.",
           "prompt": "The most important stories of the moment from around the world. Group related stories and give the bigger ones more room.",
@@ -950,7 +951,7 @@
               "edge": "en-US-GuyNeural"
             }
           },
-          "musica_depois": true
+          "prioridade_voz": 1
         },
         {
           "titulo": "World weather",
@@ -964,6 +965,32 @@
               "edge": "en-US-JennyNeural"
             }
           }
+        },
+        {
+          "titulo": "Commercial break",
+          "tipo": "intervalo",
+          "palavras": 280,
+          "jogos": true,
+          "jogos_parte": 1,
+          "prompt": "A radio commercial break, entirely in English, with an upbeat announcer energy and the playful afternoon tone. Structure: (1) a short station identification; (2) ONE fictional house advertisement for this radio station itself (invent a cheerful slogan, but no real brands, no prices and no promises about real products); (3) the promo: announce ONLY the NBA and NFL games listed in the material, exactly with the teams, day and Eastern Time given there. Never invent a game, a time or a TV channel, and never announce a game that is not in the material. If the material lists no games, promote the next blocks of this program instead. End by bringing the listener back to the program, saying music is next.",
+          "vozes": {
+            "Alex": {
+              "gemini": "Kore",
+              "edge": "en-US-AriaNeural"
+            },
+            "Sam": {
+              "gemini": "Puck",
+              "edge": "en-US-GuyNeural"
+            }
+          },
+          "prioridade_voz": 1
+        },
+        {
+          "titulo": "Afternoon music",
+          "tipo": "musicas",
+          "n": 1,
+          "segundos": 9999,
+          "vinheta": true
         },
         {
           "titulo": "The Koreas",
@@ -986,14 +1013,17 @@
           }
         },
         {
-          "titulo": "World and economy",
-          "tipo": "noticias",
-          "categorias": [
-            "mundo"
-          ],
-          "n_itens": 10,
-          "palavras": 1000,
-          "prompt": "Politics, world affairs and the economy, with emphasis on the Middle East, Africa and Asia. No country has priority.",
+          "titulo": "NotebookLM: news deep dive",
+          "tipo": "pre",
+          "pasta": "pre/noticias"
+        },
+        {
+          "titulo": "Commercial break",
+          "tipo": "intervalo",
+          "palavras": 280,
+          "jogos": true,
+          "jogos_parte": 2,
+          "prompt": "A radio commercial break, entirely in English, with an upbeat announcer energy and the playful afternoon tone. Structure: (1) a short station identification; (2) ONE fictional house advertisement for this radio station itself (invent a cheerful slogan, but no real brands, no prices and no promises about real products); (3) the promo: announce ONLY the NBA and NFL games listed in the material, exactly with the teams, day and Eastern Time given there. Never invent a game, a time or a TV channel, and never announce a game that is not in the material. If the material lists no games, promote the next blocks of this program instead. End by bringing the listener back to the program, saying music is next.",
           "vozes": {
             "Alex": {
               "gemini": "Kore",
@@ -1004,12 +1034,14 @@
               "edge": "en-US-GuyNeural"
             }
           },
-          "musica_depois": true
+          "prioridade_voz": 1
         },
         {
-          "titulo": "NotebookLM: sports deep dive",
-          "tipo": "pre",
-          "pasta": "pre/esportes"
+          "titulo": "Afternoon music",
+          "tipo": "musicas",
+          "n": 3,
+          "segundos": 9999,
+          "vinheta": true
         },
         {
           "titulo": "Space and science",
@@ -1018,7 +1050,7 @@
             "ciencia"
           ],
           "n_itens": 8,
-          "palavras": 800,
+          "palavras": 700,
           "prompt": "Space and science stories. Curious and enthusiastic, explain terms simply.",
           "vozes": {
             "Alex": {
@@ -1030,6 +1062,45 @@
               "edge": "en-US-GuyNeural"
             }
           }
+        },
+        {
+          "titulo": "World weather, part two",
+          "tipo": "clima",
+          "n_cidades": 4,
+          "palavras": 400,
+          "prompt": "A friendly weather report for the cities in the material: current conditions, today's range and chance of rain. Add one light, human comment per city. One presenter only.",
+          "vozes": {
+            "Maya": {
+              "gemini": "Aoede",
+              "edge": "en-US-JennyNeural"
+            }
+          }
+        },
+        {
+          "titulo": "Commercial break",
+          "tipo": "intervalo",
+          "palavras": 280,
+          "jogos": true,
+          "jogos_parte": 3,
+          "prompt": "A radio commercial break, entirely in English, with an upbeat announcer energy and the playful afternoon tone. Structure: (1) a short station identification; (2) ONE fictional house advertisement for this radio station itself (invent a cheerful slogan, but no real brands, no prices and no promises about real products); (3) the promo: announce ONLY the NBA and NFL games listed in the material, exactly with the teams, day and Eastern Time given there. Never invent a game, a time or a TV channel, and never announce a game that is not in the material. If the material lists no games, promote the next blocks of this program instead. End by bringing the listener back to the program, saying music is next.",
+          "vozes": {
+            "Alex": {
+              "gemini": "Kore",
+              "edge": "en-US-AriaNeural"
+            },
+            "Sam": {
+              "gemini": "Puck",
+              "edge": "en-US-GuyNeural"
+            }
+          },
+          "prioridade_voz": 1
+        },
+        {
+          "titulo": "Afternoon music",
+          "tipo": "musicas",
+          "n": 1,
+          "segundos": 9999,
+          "vinheta": true
         },
         {
           "titulo": "Technology and AI",
@@ -1049,8 +1120,20 @@
               "gemini": "Puck",
               "edge": "en-US-GuyNeural"
             }
-          },
-          "musica_depois": true
+          }
+        },
+        {
+          "titulo": "Afternoon music",
+          "tipo": "musicas",
+          "n": 2,
+          "segundos": 9999,
+          "vinheta": true
+        },
+        {
+          "titulo": "NotebookLM: special program",
+          "tipo": "pre",
+          "pasta": "pre/programas",
+          "max_segundos": 300
         },
         {
           "titulo": "Sports",
@@ -1058,8 +1141,8 @@
           "categorias": [
             "esportes"
           ],
-          "n_itens": 9,
-          "palavras": 1000,
+          "n_itens": 8,
+          "palavras": 800,
           "prompt": "Sports desk. Energetic, with friendly rivalry between the two hosts. Mention results and key players only as they appear in the material.",
           "vozes": {
             "Jordan": {
@@ -1073,14 +1156,29 @@
           }
         },
         {
-          "titulo": "NotebookLM: news deep dive",
+          "titulo": "NotebookLM: sports deep dive",
           "tipo": "pre",
-          "pasta": "pre/noticias"
+          "pasta": "pre/esportes"
         },
         {
-          "titulo": "NotebookLM: special program",
-          "tipo": "pre",
-          "pasta": "pre/programas"
+          "titulo": "World and economy",
+          "tipo": "noticias",
+          "categorias": [
+            "mundo"
+          ],
+          "n_itens": 10,
+          "palavras": 900,
+          "prompt": "Politics, world affairs and the economy, with emphasis on the Middle East, Africa and Asia. No country has priority.",
+          "vozes": {
+            "Alex": {
+              "gemini": "Kore",
+              "edge": "en-US-AriaNeural"
+            },
+            "Sam": {
+              "gemini": "Puck",
+              "edge": "en-US-GuyNeural"
+            }
+          }
         },
         {
           "titulo": "Afternoon music",
@@ -1093,7 +1191,7 @@
           "titulo": "Wrap-up",
           "tipo": "resumo",
           "n_itens": 6,
-          "palavras": 350,
+          "palavras": 400,
           "ultimo": true,
           "prompt": "A quick recap of the biggest stories of the hour, then a short sign-off for the whole program.",
           "vozes": {
@@ -1105,7 +1203,8 @@
               "gemini": "Puck",
               "edge": "en-US-GuyNeural"
             }
-          }
+          },
+          "prioridade_voz": 1
         }
       ],
       "meta_minutos": 120,

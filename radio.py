@@ -39,15 +39,20 @@ def com_nome(t):
 CHAVE = os.environ.get("GEMINI_API_KEY", "").strip()
 MODELOS_TEXTO = [m for m in [os.environ.get("GEMINI_MODEL"), "gemini-flash-lite-latest",
                              "gemini-3.5-flash-lite", "gemini-3.8-flash"] if m]
-MODELOS_VOZ = [m for m in [os.environ.get("GEMINI_TTS_MODEL"), "gemini-2.5-flash-preview-tts",
-                           "gemini-2.5-pro-preview-tts"] if m]
+# Só o modelo Flash de voz: o Pro não tem cota gratuita e só desperdiçava chamadas.
+MODELOS_VOZ = [os.environ.get("GEMINI_TTS_MODEL") or "gemini-2.5-flash-preview-tts"]
 TAXA = 24000
 # segundos entre chamadas do Gemini TTS (respeita o limite por minuto)
-PAUSA_TTS = 6
-MAX_CHARS_TRECHO = 2200
+PAUSA_TTS = 21          # limite gratuito ~3 chamadas/min: 21 s entre chamadas
+MAX_CHARS_TRECHO = 6000  # trechos maiores = menos chamadas (limite ~10/dia)
+ORCAMENTO_VOZ = int(os.environ.get("GEMINI_TTS_BUDGET") or 10)
+MODO = (os.environ.get("MODO") or "completo").strip()  # completo | parcial | finalizar
+CHECKPOINT = os.environ.get("CHECKPOINT_DIR") or os.path.join(RAIZ, "_checkpoint")
+COMPLETAR = os.environ.get("COMPLETAR_DIR") or os.path.join(RAIZ, "_completar")
 SEG_TELEGRAM = 3600   # tamanho de cada parte enviada ao Telegram (segundos)
 gemini_voz_ligado = True
 falhas_gemini_voz = 0
+chamadas_gemini_voz = 0
 
 
 # ---------- utilidades ----------
@@ -245,8 +250,10 @@ def partir(linhas):
 
 # ---------- voz ----------
 def tts_gemini(trecho, vozes):
-    global gemini_voz_ligado, falhas_gemini_voz
-    if not gemini_voz_ligado:
+    global gemini_voz_ligado, falhas_gemini_voz, chamadas_gemini_voz
+    if not gemini_voz_ligado or chamadas_gemini_voz >= ORCAMENTO_VOZ:
+        if chamadas_gemini_voz >= ORCAMENTO_VOZ:
+            gemini_voz_ligado = False
         return None
     nomes = list(vozes)
     if len(nomes) == 1:
@@ -264,24 +271,33 @@ def tts_gemini(trecho, vozes):
     corpo = {"contents": [{"parts": [{"text": texto}]}],
              "generationConfig": {"responseModalities": ["AUDIO"], "speechConfig": cfg}}
     import base64
-    for m in MODELOS_VOZ:
-        for tentativa in range(2):
-            try:
-                pcm = base64.b64decode(gemini(m, corpo, 300)[
-                                       "inlineData"]["data"])
-                falhas_gemini_voz = 0
+    for tentativa in range(2):
+        if chamadas_gemini_voz >= ORCAMENTO_VOZ:
+            gemini_voz_ligado = False
+            return None
+        chamadas_gemini_voz += 1
+        try:
+            pcm = base64.b64decode(gemini(MODELOS_VOZ[0], corpo, 300)[
+                                   "inlineData"]["data"])
+            falhas_gemini_voz = 0
+            time.sleep(PAUSA_TTS)
+            return pcm
+        except Exception as e:
+            print(f"  [aviso] voz {MODELOS_VOZ[0]}: {e}")
+            if "429" in str(e):
+                # Limite atingido: nao retentar (desperdica cota); o restante
+                # fica pendente para o Muse (parcial) ou Edge (completo).
+                gemini_voz_ligado = False
+                print("  [aviso] limite do Gemini TTS atingido nesta execução.")
+                return None
+            if tentativa == 0 and any(x in str(e) for x in ("503", "timed out")):
                 time.sleep(PAUSA_TTS)
-                return pcm
-            except Exception as e:
-                print(f"  [aviso] voz {m}: {e}")
-                if "429" in str(e) and tentativa == 0:
-                    time.sleep(30)
-                    continue
-                break
+                continue
+            break
     falhas_gemini_voz += 1
     if falhas_gemini_voz >= 2:
         gemini_voz_ligado = False
-        print("  [aviso] Gemini TTS desligado nesta execução; usando Edge TTS.")
+        print("  [aviso] Gemini TTS desligado nesta execução.")
     return None
 
 
@@ -314,18 +330,27 @@ def tts_edge(trecho, vozes):
 
 
 def voz_bloco(linhas, vozes):
+    """Voz de um bloco inteiro numa origem só: Gemini; no modo completo, Edge
+    como reserva; no parcial, devolve None e o bloco fica pendente p/ o Muse."""
+    trechos = list(partir(linhas))
     pcm = b""
-    for n, trecho in enumerate(partir(linhas), 1):
-        dados, origem = tts_gemini(trecho, vozes), "gemini"
+    for n, trecho in enumerate(trechos, 1):
+        dados = tts_gemini(trecho, vozes)
         if dados is None:
+            if MODO == "parcial" or pcm:
+                # Sem misturar origens dentro do bloco: se o Gemini parou no
+                # meio, o bloco inteiro fica para a reserva.
+                return None
             try:
-                dados, origem = tts_edge(trecho, vozes), "edge"
+                dados = b"".join(tts_edge(t, vozes) + silencio(0.3) for t in trechos)
             except Exception as e:
                 print(f"  [aviso] edge: {e}")
                 return None
-        print(f"  Trecho {n}: {origem}, {len(dados) / TAXA / 2:.0f}s")
+            print(f"  Bloco inteiro no Edge TTS: {len(dados) / TAXA / 2:.0f}s")
+            return dados, "edge"
+        print(f"  Trecho {n}: gemini, {len(dados) / TAXA / 2:.0f}s")
         pcm += dados + silencio(0.3)
-    return pcm
+    return pcm, "gemini"
 
 
 def para_mp3(pcm, caminho):
@@ -496,7 +521,8 @@ def adicionar_musica(estado, pasta, blocos, com_vinheta=True, limite=None, chama
         try:
             T = montar_faixa(caminho, os.path.join(pasta, arq), dur, v, limite, voz_fim)
             bloco = {"titulo": "Music: " + nome, "arquivo": arq,
-                     "duracao": round(T), "tipo": "musica"}
+                     "duracao": round(T), "tipo": "musica", "origem": "musica",
+                     "vinheta": bool(v)}
             if inserir_antes_de is None:
                 blocos.append(bloco)
             else:
@@ -531,20 +557,35 @@ def sincronizar(origem, destino):
                 os.remove(p)
 
 
-def adicionar_pre(estado, b, blocos):
-    """Bloco pré-gravado (pregação etc.): sorteia um arquivo da pasta, sem repetir os recentes."""
-    pasta = os.path.join(RAIZ, b["pasta"])
-    arqs = sorted(f for f in os.listdir(pasta) if f.lower().endswith(
-        EXT)) if os.path.isdir(pasta) else []
+def adicionar_pre(estado, b, blocos, pasta=None):
+    """Bloco pré-gravado (NotebookLM etc.): sorteia um arquivo da pasta, sem
+    repetir os recentes. Com max_segundos, corta com fade no teto."""
+    pasta_pre = os.path.join(RAIZ, b["pasta"])
+    arqs = sorted(f for f in os.listdir(pasta_pre) if f.lower().endswith(
+        EXT)) if os.path.isdir(pasta_pre) else []
     if not arqs:
         print(f"  (pasta {b['pasta']} vazia ou ausente; bloco '{b['titulo']}' ignorado)")
         return None
     ultimo = estado.setdefault("pre", {}).get(b["pasta"], [None])[-1]
     f = tirar_do_saco(estado, "pre:" + b["pasta"], arqs, evitar=ultimo)
     estado["pre"][b["pasta"]] = (estado["pre"].get(b["pasta"], []) + [f])[-len(arqs):]
-    dur, nome = info_musica(os.path.join(pasta, f))
+    origem = os.path.join(pasta_pre, f)
+    dur, nome = info_musica(origem)
+    teto = b.get("max_segundos")
+    if teto and dur > teto and pasta:
+        arq = f"{len(blocos) + 1:02d}.mp3"
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", origem,
+                        "-t", str(teto), "-af", f"afade=t=out:st={teto - 3}:d=3",
+                        "-ac", "1", "-ar", "44100", "-b:a", "64k",
+                        os.path.join(pasta, arq)], check=True)
+        blocos.append({"titulo": f"{b['titulo']}: {nome}", "arquivo": arq,
+                       "duracao": int(teto), "tipo": "pre", "origem": "pre",
+                       "pre_origem": b["pasta"] + "/" + f})
+        print(f"Pré-gravado [{b['pasta']}]: {f} cortado em {teto}s (era {round(dur)}s)")
+        return int(teto)
     blocos.append({"titulo": f"{b['titulo']}: {nome}", "url": urllib.parse.quote(b["pasta"] + "/" + f),
-                   "duracao": round(dur), "tipo": "pre"})
+                   "duracao": round(dur), "tipo": "pre", "origem": "pre",
+                   "pre_origem": b["pasta"] + "/" + f})
     print(f"Pré-gravado [{b['pasta']}]: {f} ({round(dur)}s)")
     return round(dur)
 
@@ -583,6 +624,97 @@ def bom_dia():
     txt_dias = f"{dias} day" + ("" if dias == 1 else "s")
     return [f"- Today is {hoje.strftime('%A, %B')} {hoje.day}, {hoje.year}.",
             f"- There are {txt_dias} left until New Year's Day ({ano_novo.strftime('%B')} 1, {ano_novo.year})."]
+
+
+# ---------- jogos NBA/NFL (ESPN scoreboard, sem chave) ----------
+LIGAS = [("NBA", "basketball/nba"), ("NFL", "football/nfl")]
+
+
+def _parse_jogo(liga, evento):
+    try:
+        comp = evento["competitions"][0]
+        inicio = datetime.fromisoformat(evento["date"].replace("Z", "+00:00"))
+        canal = ""
+        for b in comp.get("broadcasts", []):
+            nomes = [n for n in b.get("names", []) if n]
+            if nomes:
+                canal = nomes[0]
+                break
+        return {"liga": liga, "nome": evento.get("name", ""), "inicio": inicio,
+                "canal": canal, "status": evento.get("status", {}).get(
+                    "type", {}).get("name", "")}
+    except Exception:
+        return None
+
+
+def buscar_jogos(agora=None):
+    """Jogos de hoje, amanhã e depois de amanhã (data de Nova York), só futuros."""
+    from zoneinfo import ZoneInfo
+    agora = agora or datetime.now(timezone.utc)
+    hoje_et = agora.astimezone(ZoneInfo("America/New_York")).date()
+    candidatos = []
+    for liga, caminho in LIGAS:
+        for delta in range(3):
+            dia = (hoje_et + timedelta(days=delta)).strftime("%Y%m%d")
+            url = (f"https://site.api.espn.com/apis/site/v2/sports/{caminho}"
+                   f"/scoreboard?dates={dia}&limit=50")
+            try:
+                req = urllib.request.Request(url, headers={
+                    "User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36",
+                    "Accept": "application/json"})
+                with urllib.request.urlopen(req, timeout=20) as r:
+                    dados = json.load(r)
+            except Exception as e:
+                print(f"  [aviso] jogos {liga} {dia}: {e}")
+                continue
+            for evento in dados.get("events", []):
+                jogo = _parse_jogo(liga, evento)
+                if jogo and jogo["inicio"] > agora and jogo["status"] != "STATUS_FINAL":
+                    jogo["dia_offset"] = delta
+                    candidatos.append(jogo)
+    # dedupe por liga+nome+inicio (jogo da virada pode aparecer em 2 datas)
+    vistos, unicos = set(), []
+    for j in candidatos:
+        chave = (j["liga"], j["nome"], j["inicio"].isoformat())
+        if chave not in vistos:
+            vistos.add(chave)
+            unicos.append(j)
+    return unicos
+
+
+def selecionar_jogos(candidatos, maximo=5):
+    """Máximo de 5 no total: hoje primeiro, NBA antes da NFL; se houver NFL na
+    janela e nenhuma entrou, troca a última vaga pela NFL mais cedo."""
+    ordenados = sorted(candidatos, key=lambda j: (
+        j["dia_offset"], 0 if j["liga"] == "NBA" else 1, j["inicio"]))
+    escolhidos = ordenados[:maximo]
+    if escolhidos and not any(j["liga"] == "NFL" for j in escolhidos):
+        nfl = [j for j in ordenados if j["liga"] == "NFL"]
+        if nfl:
+            escolhidos = escolhidos[:-1] + [nfl[0]]
+    return sorted(escolhidos, key=lambda j: (
+        j["dia_offset"], 0 if j["liga"] == "NBA" else 1, j["inicio"]))
+
+
+def linha_jogo(jogo):
+    from zoneinfo import ZoneInfo
+    et = jogo["inicio"].astimezone(ZoneInfo("America/New_York"))
+    quando = et.strftime("%A, %B ") + str(et.day)
+    hora = et.strftime("%I:%M %p").lstrip("0")
+    canal = f", on {jogo['canal']}" if jogo.get("canal") else ""
+    return f"- {jogo['liga']}: {jogo['nome']}, {quando} at {hora} Eastern{canal}."
+
+
+def distribuir_jogos(jogos, partes=3):
+    """Divide os jogos entre os intervalos: 2, 2 e 1 (sem repetir)."""
+    tamanhos = [2, 2, 1][:partes]
+    saida, i = [], 0
+    for t in tamanhos:
+        saida.append(jogos[i:i + t])
+        i += t
+    while len(saida) < partes:
+        saida.append([])
+    return saida
 
 
 def texto_materia(url, limite=3500):
@@ -645,7 +777,135 @@ def enviar_telegram(pid, blocos, pasta):
         print(f"  [aviso] Telegram: {e}")
 
 
+def estado_para_salvar(estado, vistos, idx_clima, cidades):
+    return {"vistos": vistos, "clima_idx": idx_clima % len(cidades),
+            "musicas": estado.get("musicas", []), "sacos": estado.get("sacos", {}),
+            "vinheta_idx": estado.get("vinheta_idx", 0),
+            "vinheta_fim_idx": estado.get("vinheta_fim_idx", 0),
+            "pre": estado.get("pre", {})}
+
+
+def compensar_duracao(estado, pasta, blocos):
+    """Completa com músicas inteiras (com vinheta) antes do encerramento."""
+    meta = ED.get("meta_minutos")
+    tolerancia = ED.get("tolerancia_minutos", 5)
+    tentativas = 0
+    while falta_para_meta(duracao_total(blocos), meta, tolerancia) > 0 and tentativas < 40:
+        tentativas += 1
+        pos = len(blocos) - 1 if blocos and blocos[-1]["titulo"] == "Wrap-up" else None
+        if adicionar_musica(estado, pasta, blocos, com_vinheta=True,
+                            limite=9999, inserir_antes_de=pos) is None:
+            print("  [aviso] sem músicas para compensar a duração.")
+            break
+    total = duracao_total(blocos)
+    print(f"Duração: {total // 60} min {total % 60} s (meta {meta} ± {tolerancia})")
+    return total
+
+
+def salvar_checkpoint(pid, pasta, blocos, roteiros, jogos, estado_salvo):
+    """Guarda blocos prontos + roteiros dos pendentes para o Muse completar."""
+    destino = os.path.join(CHECKPOINT, pid)
+    os.makedirs(destino, exist_ok=True)
+    itens = []
+    for b in blocos:
+        item = {k: b.get(k) for k in
+                ("titulo", "tipo", "arquivo", "url", "duracao", "origem",
+                 "pendente", "roteiro", "vozes", "pre_origem", "vinheta")
+                if b.get(k) is not None}
+        if b.get("arquivo"):
+            src = os.path.join(pasta, b["arquivo"])
+            if os.path.exists(src):
+                shutil.copy2(src, os.path.join(destino, b["arquivo"]))
+        itens.append(item)
+    manifesto = {"id": pid, "edicao": EDICAO, "nome": NOME,
+                 "criado": datetime.now(timezone.utc).isoformat(),
+                 "blocos": itens,
+                 "jogos": [linha_jogo(j) for j in jogos],
+                 "chamadas_gemini_voz": chamadas_gemini_voz}
+    json.dump(manifesto, open(os.path.join(CHECKPOINT, "manifest.json"), "w",
+                              encoding="utf-8"), ensure_ascii=False, indent=1)
+    json.dump(manifesto, open(os.path.join(destino, "manifest.json"), "w",
+                              encoding="utf-8"), ensure_ascii=False, indent=1)
+    json.dump(estado_salvo, open(os.path.join(CHECKPOINT, "estado.json"), "w"))
+    open(os.path.join(destino, "roteiro.txt"), "w",
+         encoding="utf-8").write("\n\n".join(roteiros))
+    pendentes = [i["titulo"] for i in itens if i.get("pendente")]
+    print(f"Checkpoint {pid}: {len(itens)} blocos, pendentes p/ Muse: {pendentes}")
+    return manifesto
+
+
+def publicar_programa(pid, pasta, blocos, roteiros, estado_salvo, agora):
+    """Publica no site (gh-pages via _pub) e envia ao Telegram."""
+    limpos = [{k: v for k, v in b.items()
+               if k not in ("roteiro", "vozes", "pendente", "pre_origem")}
+              for b in blocos]
+    open(os.path.join(pasta, "roteiro.txt"), "w",
+         encoding="utf-8").write("\n\n".join(roteiros))
+    man_path = os.path.join(SITE, "programas.json")
+    man = json.load(open(man_path)) if os.path.exists(man_path) else {"programas": []}
+    man["programas"] = [p for p in man["programas"] if p["id"] != pid]
+    man["programas"].append({"id": pid, "criado": agora.isoformat(),
+                             "edicao": EDICAO, "nome": NOME, "blocos": limpos})
+    man["programas"] = man["programas"][-CFG["manter_programas"]:]
+    manter = {p["id"] for p in man["programas"]}
+    base = os.path.join(SITE, "programas")
+    os.makedirs(base, exist_ok=True)
+    for d in os.listdir(base):
+        if d not in manter:
+            shutil.rmtree(os.path.join(base, d), ignore_errors=True)
+    json.dump(man, open(man_path, "w"), indent=1)
+    publicar_estaticos()
+    json.dump(estado_salvo, open(ESTADO, "w"))
+    enviar_telegram(pid, limpos, pasta)
+    total = sum(b["duracao"] for b in limpos)
+    print(f"Programa {pid}: {len(limpos)} blocos, {total // 60} min {total % 60} s")
+    return limpos
+
+
+def finalizar():
+    """Monta o programa a partir do checkpoint + blocos completados pelo Muse
+    (arquivos .mp3 já decodificados em COMPLETAR/<pid>/), publica e envia."""
+    manifesto = json.load(open(os.path.join(CHECKPOINT, "manifest.json"),
+                               encoding="utf-8"))
+    pid = manifesto["id"]
+    estado = json.load(open(os.path.join(CHECKPOINT, "estado.json")))
+    estado.setdefault("_artistas", [])
+    estado.setdefault("_contagem_artistas", {})
+    pasta = os.path.join(SITE, "programas", pid)
+    os.makedirs(pasta, exist_ok=True)
+    origem_ckpt = os.path.join(CHECKPOINT, pid)
+    blocos, roteiros = [], []
+    for item in manifesto["blocos"]:
+        b = dict(item)
+        if b.get("arquivo"):
+            src_ckpt = os.path.join(origem_ckpt, b["arquivo"])
+            src_claude = os.path.join(COMPLETAR, pid, b["arquivo"])
+            if b.get("pendente"):
+                if not os.path.exists(src_claude):
+                    sys.exit(f"Bloco pendente sem áudio do Muse: {b['titulo']}")
+                shutil.copy2(src_claude, os.path.join(pasta, b["arquivo"]))
+                dur, _ = info_musica(os.path.join(pasta, b["arquivo"]))
+                b["duracao"] = round(dur)
+                b["origem"] = "claude"
+                b.pop("pendente", None)
+            elif os.path.exists(src_ckpt):
+                shutil.copy2(src_ckpt, os.path.join(pasta, b["arquivo"]))
+        if b.get("roteiro"):
+            roteiros.append(f"## {b['titulo']}\n" + "\n".join(b["roteiro"]))
+        blocos.append(b)
+    compensar_duracao(estado, pasta, blocos)
+    agora = datetime.fromisoformat(manifesto["criado"])
+    publicar_programa(pid, pasta, blocos, roteiros, estado, agora)
+    origens = {}
+    for b in blocos:
+        origens[b.get("origem", "?")] = origens.get(b.get("origem", "?"), 0) + 1
+    print(f"Origens dos blocos: {origens}")
+
+
 def main():
+    if MODO == "finalizar":
+        finalizar()
+        return
     if not CHAVE:
         sys.exit("GEMINI_API_KEY ausente.")
     os.makedirs(SITE, exist_ok=True)
@@ -655,23 +915,35 @@ def main():
     vistos = {h: t for h, t in estado.get("vistos", {}).items() if t >= corte}
     idx_clima = estado.get("clima_idx", 0)
     cidades = CFG["cidades"]
-    print(f"Edição: {NOME} ({EDICAO})")
+    print(f"Edição: {NOME} ({EDICAO}), modo {MODO}")
 
     pool = coletar()
     pid = agora.strftime("%Y%m%d-%H%M") + "-" + EDICAO
     pasta = os.path.join(SITE, "programas", pid)
     os.makedirs(pasta, exist_ok=True)
-    blocos, roteiros, titulos_bloco1 = [], [], []
+    grade = ED.get("inicio", []) + (ED.get("grade") or CFG["grade"])
+
+    jogos = []
+    partes_jogos = []
+    if any(b.get("jogos") for b in grade):
+        jogos = selecionar_jogos(buscar_jogos(agora))
+        partes_jogos = distribuir_jogos(jogos)
+        print(f"Jogos selecionados ({len(jogos)}):")
+        for linha in [linha_jogo(j) for j in jogos]:
+            print(" ", linha)
+
+    # Passada 1: material + roteiros de todos os blocos falados; músicas e
+    # pré-gravados entram na ordem. Assim a voz do Gemini pode ser gasta por
+    # prioridade (identidade primeiro), não pela ordem da grade.
+    blocos, titulos_bloco1 = [], []
     abriu = False
     noticias_ok = False
-
-    grade = ED.get("inicio", []) + (ED.get("grade") or CFG["grade"])
     for n, b in enumerate(grade, 1):
         print(f"Bloco {n}/{len(grade)}: {b['titulo']}")
         if b["tipo"] == "pre":
-            adicionar_pre(estado, b, blocos)
+            adicionar_pre(estado, b, blocos, pasta)
             continue
-        if b["tipo"] == "musicas":      # sequência de músicas, uma atrás da outra
+        if b["tipo"] == "musicas":
             for k in range(b["n"]):
                 adicionar_musica(estado, pasta, blocos, b.get(
                     "vinheta", False), b.get("segundos"),
@@ -681,10 +953,18 @@ def main():
         if b["tipo"] == "bomdia":
             material = bom_dia()
         elif b["tipo"] == "intervalo":
-            # Intervalo comercial: propaganda da própria rádio + chamadas.
-            # O material (ex.: jogos de Natal) vem do config.json, junto da
-            # data de hoje, para o roteiro não anunciar evento já passado.
             material = bom_dia() + list(b.get("material", []))
+            if b.get("jogos"):
+                parte = partes_jogos[b.get("jogos_parte", 1) - 1] \
+                    if partes_jogos else []
+                if parte:
+                    material += [linha_jogo(j) for j in parte]
+                else:
+                    proximos = [x["titulo"] for x in grade[n:]
+                                if x["tipo"] not in ("musicas", "intervalo")][:4]
+                    material.append("- No NBA or NFL games to announce in this "
+                                    "break. Still to come in this program: "
+                                    + ", ".join(proximos) + ".")
         elif b["tipo"] == "clima":
             material = []
             for _ in range(b["n_cidades"]):
@@ -695,13 +975,14 @@ def main():
                 except Exception as e:
                     print(f"  [aviso] clima {c['nome']}: {e}")
         elif b["tipo"] == "resumo":
-            material = [f"- {t}" for t in random.sample(titulos_bloco1, min(b["n_itens"], len(titulos_bloco1)))]
+            material = [f"- {t}" for t in random.sample(
+                titulos_bloco1, min(b["n_itens"], len(titulos_bloco1)))]
         else:
-            if ED.get("nota_noticias") and not noticias_ok:   # primeira entrada do noticiário
+            if ED.get("nota_noticias") and not noticias_ok:
                 b = dict(b, prompt=b["prompt"] + " " + ED["nota_noticias"])
             noticias_ok = True
             usados = escolher(pool, b.get("categorias"), b["n_itens"], vistos)
-            if len(usados) < min(3, b["n_itens"]):   # poucas notícias inéditas: completa com as recentes
+            if len(usados) < min(3, b["n_itens"]):
                 extra = escolher(pool, b.get("categorias"), b["n_itens"], {})
                 ja = {i["h"] for i in usados}
                 usados += [i for i in extra if i["h"] not in ja][:b["n_itens"] - len(usados)]
@@ -719,69 +1000,55 @@ def main():
         if not linhas:
             print("  [aviso] sem roteiro; bloco ignorado.")
             continue
-        pcm = voz_bloco(linhas, b["vozes"])
-        if not pcm:
-            print("  [aviso] sem áudio; bloco ignorado.")
-            continue
         arq = f"{len(blocos) + 1:02d}.mp3"
-        para_mp3(pcm, os.path.join(pasta, arq))
-        blocos.append(
-            {"titulo": b["titulo"], "arquivo": arq, "duracao": round(len(pcm) / TAXA / 2)})
+        blocos.append({"titulo": b["titulo"], "arquivo": arq, "tipo": "falado",
+                       "duracao": round(sum(len(l.split()) for l in linhas) / 2.5),
+                       "pendente": True, "roteiro": linhas,
+                       "vozes": list(b["vozes"]),
+                       "prioridade_voz": b.get("prioridade_voz", 2),
+                       "_vozes_cfg": b["vozes"]})
         abriu = True
-        roteiros.append(f"## {b['titulo']}\n" + "\n".join(linhas))
         for i in usados:
             vistos[i["h"]] = agora.isoformat()
         if b.get("musica_depois") and not b.get("ultimo"):
             adicionar_musica(estado, pasta, blocos, chamar_noticia=True)
 
-    if not any("arquivo" in x and x.get("tipo") != "musica" for x in blocos):
+    # Passada 2: voz, blocos de identidade primeiro.
+    falados = [b for b in blocos if b.get("pendente")]
+    for b in sorted(falados, key=lambda x: x["prioridade_voz"]):
+        print(f"Voz: {b['titulo']} (prioridade {b['prioridade_voz']}, "
+              f"chamadas Gemini {chamadas_gemini_voz}/{ORCAMENTO_VOZ})")
+        resultado = voz_bloco(b["roteiro"], b["_vozes_cfg"])
+        if resultado:
+            pcm, origem = resultado
+            para_mp3(pcm, os.path.join(pasta, b["arquivo"]))
+            b["duracao"] = round(len(pcm) / TAXA / 2)
+            b["origem"] = origem
+            b.pop("pendente", None)
+        elif MODO != "parcial":
+            print(f"  [aviso] sem áudio; bloco '{b['titulo']}' ignorado.")
+            blocos.remove(b)
+        else:
+            b["origem"] = "pendente"
+            print(f"  Bloco '{b['titulo']}' pendente para o Muse.")
+    for b in blocos:
+        b.pop("_vozes_cfg", None)
+        b.pop("prioridade_voz", None)
+
+    if not any(b.get("tipo") == "falado" for b in blocos):
         shutil.rmtree(pasta, ignore_errors=True)
         sys.exit("Nenhum bloco falado foi gerado.")
 
-    # Programação longa: se faltar duração para a meta da edição (pasta de
-    # NotebookLM vazia, episódio curto, bloco que falhou), completa com
-    # músicas inteiras antes do encerramento, sem cortar nada já gerado.
-    meta = ED.get("meta_minutos")
-    tolerancia = ED.get("tolerancia_minutos", 5)
-    total = duracao_total(blocos)
-    print(f"Duração antes da compensação: {total // 60} min {total % 60} s "
-          f"(meta {meta} min ± {tolerancia})")
-    tentativas = 0
-    while falta_para_meta(duracao_total(blocos), meta, tolerancia) > 0 and tentativas < 40:
-        tentativas += 1
-        pos = len(blocos) - 1 if blocos and blocos[-1]["titulo"] == "Wrap-up" else None
-        if adicionar_musica(estado, pasta, blocos, com_vinheta=True,
-                            limite=9999, inserir_antes_de=pos) is None:
-            print("  [aviso] sem músicas para compensar a duração.")
-            break
-    total = duracao_total(blocos)
-    if meta and not (meta - tolerancia) * 60 <= total <= (meta + tolerancia) * 60:
-        print(f"  [aviso] duração final fora da tolerância: {total // 60} min "
-              f"(meta {meta} ± {tolerancia})")
+    compensar_duracao(estado, pasta, blocos)
+    roteiros = [f"## {b['titulo']}\n" + "\n".join(b["roteiro"])
+                for b in blocos if b.get("roteiro")]
+    estado_salvo = estado_para_salvar(estado, vistos, idx_clima, cidades)
 
-    open(os.path.join(pasta, "roteiro.txt"), "w",
-         encoding="utf-8").write("\n\n".join(roteiros))
-    man_path = os.path.join(SITE, "programas.json")
-    man = json.load(open(man_path)) if os.path.exists(
-        man_path) else {"programas": []}
-    man["programas"].append({"id": pid, "criado": agora.isoformat(), "edicao": EDICAO, "nome": NOME,
-                             "blocos": blocos})
-    man["programas"] = man["programas"][-CFG["manter_programas"]:]
-    manter = {p["id"] for p in man["programas"]}
-    base = os.path.join(SITE, "programas")
-    for d in os.listdir(base):
-        if d not in manter:
-            shutil.rmtree(os.path.join(base, d), ignore_errors=True)
-    json.dump(man, open(man_path, "w"), indent=1)
-    publicar_estaticos()
-    json.dump({"vistos": vistos, "clima_idx": idx_clima % len(cidades), "musicas": estado.get("musicas", []),
-               "sacos": estado.get("sacos", {}),
-               "vinheta_idx": estado.get("vinheta_idx", 0),
-               "vinheta_fim_idx": estado.get("vinheta_fim_idx", 0), "pre": estado.get("pre", {})}, open(ESTADO, "w"))
-    enviar_telegram(pid, blocos, pasta)
-    total = sum(b["duracao"] for b in blocos)
-    print(
-        f"Programa {pid}: {len(blocos)} blocos, {total // 60} min {total % 60} s")
+    if MODO == "parcial":
+        salvar_checkpoint(pid, pasta, blocos, roteiros, jogos, estado_salvo)
+        print(f"Modo parcial: checkpoint pronto, nada publicado. pid={pid}")
+        return
+    publicar_programa(pid, pasta, blocos, roteiros, estado_salvo, agora)
 
 
 if __name__ == "__main__":
