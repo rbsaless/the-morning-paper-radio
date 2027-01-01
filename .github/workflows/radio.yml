@@ -1,16 +1,39 @@
 name: Gerar programa de rádio
 
+# Fluxo metade/metade, autônomo:
+# - parcial: GitHub gera roteiros + voz Gemini até o limite e guarda o
+#   checkpoint (branch checkpoint-radio + artefato). Nada é publicado.
+# - O Muse completa os blocos pendentes e empurra os áudios (base64) para a
+#   branch completar-radio em completar/<pid>/, o que dispara o finalizar:
+#   monta, publica no site (gh-pages) e envia ao Telegram.
+# - completo: fluxo antigo numa tacada só (Gemini, reserva Edge), manual.
+# Disparo autônomo do parcial: push em .gerar/edicao.txt na branch gerar-radio
+# com o nome da edição (manha|tarde|noite).
 on:
   workflow_dispatch:
     inputs:
       edicao:
         description: "Edição do programa"
         type: choice
-        default: manha
+        default: tarde
         options:
           - manha
           - tarde
           - noite
+      modo:
+        description: "parcial (checkpoint p/ Muse) ou completo"
+        type: choice
+        default: parcial
+        options:
+          - parcial
+          - completo
+  push:
+    branches:
+      - gerar-radio
+      - completar-radio
+    paths:
+      - ".gerar/**"
+      - "completar/**"
 
 permissions:
   contents: write
@@ -22,13 +45,46 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 240
     steps:
+      - name: Definir modo e edição
+        id: cfg
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "modo=${{ inputs.modo }}" >> "$GITHUB_OUTPUT"
+            echo "edicao=${{ inputs.edicao }}" >> "$GITHUB_OUTPUT"
+          elif [ "${{ github.ref_name }}" = "completar-radio" ]; then
+            echo "modo=finalizar" >> "$GITHUB_OUTPUT"
+            echo "edicao=tarde" >> "$GITHUB_OUTPUT"
+          else
+            echo "modo=parcial" >> "$GITHUB_OUTPUT"
+            echo "edicao=tarde" >> "$GITHUB_OUTPUT"
+          fi
       - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Ler edição pedida (branch gerar-radio)
+        if: github.event_name == 'push' && github.ref_name == 'gerar-radio'
+        run: |
+          git fetch --depth=1 origin gerar-radio
+          ED=$(git show origin/gerar-radio:.gerar/edicao.txt | tr -d '[:space:]')
+          case "$ED" in manha|tarde|noite) echo "EDICAO_PEDIDA=$ED" >> "$GITHUB_ENV";; *) echo "EDICAO_PEDIDA=tarde" >> "$GITHUB_ENV";; esac
       - name: Baixar o site publicado (branch gh-pages)
         uses: actions/checkout@v4
-        continue-on-error: true   # na primeira vez a branch ainda não existe
+        continue-on-error: true
         with:
           ref: gh-pages
           path: _pub
+      - name: Baixar checkpoint (branch checkpoint-radio)
+        if: steps.cfg.outputs.modo == 'finalizar'
+        uses: actions/checkout@v4
+        with:
+          ref: checkpoint-radio
+          path: _checkpoint
+      - name: Baixar áudios completados pelo Muse (branch completar-radio)
+        if: steps.cfg.outputs.modo == 'finalizar'
+        uses: actions/checkout@v4
+        with:
+          ref: completar-radio
+          path: _completar_src
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -38,18 +94,57 @@ jobs:
           sudo apt-get install -y ffmpeg
           pip install edge-tts
           ffmpeg -version | head -n 1
-      - name: Gerar programa
+      - name: Decodificar áudios do Muse e ler edição do checkpoint
+        if: steps.cfg.outputs.modo == 'finalizar'
+        run: |
+          python3 - <<'PY'
+          import base64, json, os
+          man = json.load(open("_checkpoint/manifest.json", encoding="utf-8"))
+          pid = man["id"]
+          destino = os.path.join("_completar", pid)
+          os.makedirs(destino, exist_ok=True)
+          origem = os.path.join("_completar_src", "completar", pid)
+          for nome in sorted(os.listdir(origem)):
+              if nome.endswith(".b64"):
+                  dados = base64.b64decode(open(os.path.join(origem, nome)).read())
+                  open(os.path.join(destino, nome[:-4]), "wb").write(dados)
+                  print("decodificado", nome, len(dados))
+          with open(os.environ["GITHUB_ENV"], "a") as f:
+              f.write(f"EDICAO_PEDIDA={man['edicao']}\n")
+          PY
+      - name: Gerar programa (${{ steps.cfg.outputs.modo }})
         run: python radio.py
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          EDICAO: ${{ inputs.edicao }}
+          EDICAO: ${{ env.EDICAO_PEDIDA || steps.cfg.outputs.edicao }}
+          MODO: ${{ steps.cfg.outputs.modo }}
           GEMINI_MODEL: gemini-flash-latest
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-      - name: Publicar
+      - name: Guardar checkpoint (branch checkpoint-radio)
+        if: steps.cfg.outputs.modo == 'parcial'
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          EDICAO: ${{ inputs.edicao }}
+        run: |
+          cd _checkpoint
+          git init -q
+          git config user.name "radio-bot"
+          git config user.email "radio-bot@users.noreply.github.com"
+          git checkout -q -b checkpoint-radio
+          git add -A
+          git commit -q -m "Checkpoint radio $(TZ=America/Sao_Paulo date '+%F %H:%M')"
+          git push -f "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:checkpoint-radio
+      - uses: actions/upload-artifact@v4
+        if: steps.cfg.outputs.modo == 'parcial'
+        with:
+          name: checkpoint-radio
+          path: _checkpoint
+          retention-days: 7
+      - name: Publicar site (gh-pages)
+        if: steps.cfg.outputs.modo != 'parcial'
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          EDICAO: ${{ env.EDICAO_PEDIDA || steps.cfg.outputs.edicao }}
         run: |
           cd _pub
           if [ ! -d .git ]; then
